@@ -53,6 +53,17 @@ Use um modo só: dentro do OS ou em domínio próprio. São instalações separa
 
 Vem com 40 apps do grupo, tirados do catálogo "Projetos de apps M3D". Todos aparecem no Marketplace; os que têm endereço abrem direto. O gestor pode conferir quais respondem, registrar os que têm endereço no hub do OS (como rascunho) e incluir todos no portfólio do SHARK. Antes de gravar no SHARK, uma cópia do quadro fica em `shark-antes-*.json`, na pasta de dados. Não use o SHARK no mesmo instante: ele grava o quadro inteiro de uma vez.
 
+### Links de visitantes, hotsites e PDFs
+
+Só em domínio próprio. Em Portfólio, o gestor cria um link que abre sem login: lista dos projetos públicos com ícone e resumo, hotsite de cada um, protótipo e até três PDFs (manual do usuário, manual técnico e plano de negócios).
+
+1. **Preparar material**: marque os projetos. A IA escreve hotsite e manuais a partir do cadastro, do README público e do site (o site só é lido com o SHARK ligado), e elabora o plano de quem não tem.
+2. **Revisar** em Material: edite os textos, gere de novo ou envie o seu próprio PDF, que substitui o gerado e fica público na hora.
+3. **Aprovar material**. Sem aprovação, o hotsite mostra só o cadastro e nenhum PDF gerado sai.
+4. **Criar link**: todos os projetos ou só os escolhidos, com prazo opcional. O plano de negócios só sai em link marcado para investidor.
+
+O protótipo é o endereço cadastrado ou, na falta dele, a prévia isolada do pacote aprovado. Desmarcar "Público" num app o tira de todos os links na hora; desativar o link faz o mesmo com ele inteiro. Quem tem o link pode repassá-lo.
+
 ## Papéis
 
 | Papel | Pode |

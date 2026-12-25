@@ -6,7 +6,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 AQUI = os.path.dirname(os.path.abspath(__file__)); RAIZ = os.path.dirname(AQUI); COMP = os.environ["OS_REPO"] + "/m3d-os/componentes"; SHR = os.environ["SHARK_REPO"]
 for k in list(os.environ):
     if k.lower().endswith("_proxy") or k in ("HOST", "PORT"): del os.environ[k]
-os.environ["PYTHONDONTWRITEBYTECODE"] = "1"; sys.dont_write_bytecode = True; T = tempfile.mkdtemp(prefix="vps-"); os.chmod(T, 0o755); os.environ["M3D_DB"] = T + "/x.db"; sys.path.insert(0, COMP); import m3d_auth as A
+os.environ["PYTHONDONTWRITEBYTECODE"] = "1"; sys.dont_write_bytecode = True; T = tempfile.mkdtemp(prefix="vps-"); os.chmod(T, 0o755); os.environ["M3D_DB"] = T + "/x.db"; sys.path[:0] = [COMP, AQUI]; os.environ["M3D_APP_DATA"] = T + "/nada"; import m3d_auth as A
 D = "marketplace.m3d.pro"; TOTP = A.new_secret(); n_ok = 0; procs = []; OSB, BASE = T + "/os.m3d", T + "/estaleiro"
 def ok(c, n, x=""):
     global n_ok
@@ -33,7 +33,7 @@ def instalar(*a): r = subprocess.run(["bash", RAIZ + "/deploy/vps-instalar.sh", 
 class Nav:
     def __init__(s): s.ck = ""
     def go(s, m, p, b=None, origem="https://" + D, cru=False, **h):
-        x = http.client.HTTPSConnection("127.0.0.1", 443, timeout=60, context=ssl._create_unverified_context()); x.request(m, p, json.dumps(b) if b is not None else None, {"Host": D, "Cookie": s.ck, **({"Origin": origem} if m != "GET" else {}), "Content-Type": "application/json", **h}); r = x.getresponse(); t = r.read().decode("utf-8", "replace"); x.close()
+        x = http.client.HTTPSConnection("127.0.0.1", 443, timeout=60, context=ssl._create_unverified_context()); x.request(m, p, b if isinstance(b, bytes) else json.dumps(b) if b is not None else None, {"Host": D, "Cookie": s.ck, **({"Origin": origem} if m != "GET" else {}), "Content-Type": "application/json", **h}); r = x.getresponse(); t = r.read().decode("utf-8", "replace"); s.csp = r.getheader("Content-Security-Policy", ""); x.close()
         if r.getheader("Set-Cookie"): s.cab = r.getheader("Set-Cookie"); s.ck = s.cab.split(";")[0]
         return r.status, t if cru else (json.loads(t) if t[:1] in "{[" else t)
 try:
@@ -87,6 +87,23 @@ try:
     st, r = ana.go("POST", "/api/portfolio/acao/shark", {"ids": ids}); q = sk("GET"); ok(r["novos"] == 39 and r["ja_estavam"] == 1 and len(q["projects"]) == 40 and q["projects"][0]["sum"] == "meu texto" and q["groups"] and q["projects"][1]["companyId"] == "c1" and q["updated"] > 5, "39 projetos novos no SHARK, sem mexer no que já existia", r); ok(ana.go("POST", "/api/portfolio/acao/shark", {"ids": ids})[1]["novos"] == 0, "repetir não duplica no SHARK")
     if os.environ.get("QUADRO"): shutil.copy(T + "/shark/data/board.json", os.environ["QUADRO"])
     bia.go("POST", "/entrar", {"usuario": "bia", "senha": "senha-bia-1"}); v = bia.go("GET", "/api/vitrine")[1]; ok(len(v["portfolio"]) == 40 and "falta" not in v["portfolio"][0], "visitante vê os 40 no Marketplace, sem as notas internas"); ok(bia.go("POST", "/api/portfolio", {"nome": "x"})[0] == 403, "só gestor muda o portfólio"); st, r = ana.go("POST", "/api/portfolio", {"nome": "Novo", "url": "javascript:alert(1)"}); ok(st == 400, "endereço que não é https é recusado")
+
+    # visitantes: links sem login, hotsite e PDFs
+    import claude_falso as CF; CF.subir(3997); ana.go("POST", "/api/ajustes", {"claude_url": "http://127.0.0.1:3997", "claude_chave": "k", "ia_plano": "claude"}); vis = Nav(); g = lambda p: vis.go("GET", p, cru=True)
+    st, r = ana.go("POST", "/api/material/preparar", {"ids": ["tocata"], "plano": True}); ok(st == 200, "preparo do material começa", r)
+    for _ in range(300):
+        t = ana.go("GET", "/api/tarefas/" + r["tarefa"])[1]
+        if t["estado"] != "rodando": break
+        time.sleep(.3)
+    ok(t["estado"] == "ok", "hotsite, manuais e plano escritos", t); F1 = str(CF.PEDIDOS); st, a = ana.go("POST", "/api/links", {"nome": "Todos"}); st, b = ana.go("POST", "/api/links", {"nome": "Investidor", "ids": ["tocata", "jah"], "investidor": True, "dias": 7}); A_, B_ = "/v/" + a["token"], "/v/" + b["token"]
+    st, h = g(A_); ok(st == 200 and h.count("<h3>") == 40 and "Tocata" in h and "<script" not in h, "o link abre a lista dos 40 projetos, sem login"); st, h = g(A_ + "/tocata"); ok(st == 200 and "https://tocata.m3d.pro" in h and "Prática guiada" not in h and "em preparação" in h, "antes da aprovação, o hotsite mostra só o cadastro"); ok(g(A_ + "/tocata/usuario.pdf")[0] == 404, "PDF em rascunho não é público"); ok(ana.go("GET", "/api/material/tocata/usuario.pdf", cru=True)[1][:5] == "%PDF-", "o gestor vê o rascunho em PDF")
+    ana.go("POST", "/api/material/aprovar", {"ids": ["tocata"]}); st, h = g(A_ + "/tocata"); ok("Prática guiada" in h and "&lt;b&gt;Escuta" in h and "usuario.pdf" in h and "tecnico.pdf" in h and "investidor.pdf" not in h, "aprovado, o hotsite ganha textos e manuais, sem o plano"); ok(g(A_ + "/tocata/investidor.pdf")[0] == 404, "link comum não entrega o plano, nem pelo endereço direto"); ok(all(g(B_ + f"/tocata/{t}.pdf")[1][:5] == "%PDF-" for t in ("usuario", "tecnico", "investidor")), "link de investidor entrega os três PDFs")
+    ok(g(B_)[1].count("<h3>") == 2 and g(B_ + "/appet")[0] == 404, "link com projetos escolhidos mostra só eles"); ok(vis.go("GET", "/api/portfolio")[0] == 401 and vis.go("GET", "/api/links")[0] in (401, 404) and bia.go("POST", "/api/links", {"nome": "x"})[0] == 403, "o link não abre mais nada do sistema"); x = next(x for x in ana.go("GET", "/api/portfolio")[1] if x["id"] == "jah"); ana.go("POST", "/api/portfolio", {**x, "publico": False}); ok(g(B_ + "/jah")[0] == 404 and g(A_)[1].count("<h3>") == 39, "tirar um projeto do público vale na hora, em todos os links")
+    ok(g("/v/" + "a" * 22)[0] == 404 and g("/v/" + a["token"] + "/../../api/ajustes")[0] in (401, 404), "link inventado não abre"); ana.go("DELETE", "/api/links/" + a["token"]); ok(g(A_)[0] == 404, "link desativado para de abrir"); ok(any(l["visitas"] >= 1 for l in ana.go("GET", "/api/portfolio/situacao")[1]["links"]), "visitas contadas")
+    x = next(x for x in ana.go("GET", "/api/portfolio")[1] if x["id"] == "tocata"); ana.go("POST", f"/api/projetos/{x['projeto']}/plano/aprovar", {}); ok(g(B_ + "/tocata/investidor.pdf")[0] == 404, "aprovar o plano dentro do projeto não o publica"); ana.go("POST", "/api/material/aprovar", {"ids": ["tocata"]}); ok(g(B_ + "/tocata/investidor.pdf")[0] == 200, "aprovar o material publica o plano")
+    st, r = ana.go("POST", "/api/importar?arquivo=proto.html&id=proto&name=Proto&kinds=desktop", "<!doctype html><html lang=pt-BR><head><meta charset=utf-8><meta name=viewport content='width=device-width'><title>Proto</title></head><body><h1>Proto vivo</h1></body></html>".encode()); vp = r.get("versao"); ana.go("POST", "/api/portfolio", {"nome": "Proto", "area": "Aprendizagem", "descricao": "Teste", "pacote": "proto"}); pid = next(x["id"] for x in ana.go("GET", "/api/portfolio")[1] if x["nome"] == "Proto"); c_ = "/v/" + ana.go("POST", "/api/links", {"ids": [pid]})[1]["token"]
+    ok(g(c_ + f"/{pid}/prototipo")[0] == 404, "pacote não aprovado não vira protótipo público"); ana.go("POST", f"/api/versoes/{vp}/aprovar", {}); st, h = g(c_ + f"/{pid}/prototipo"); csp = vis.csp; ok(st == 200 and "Proto vivo" in h and "/prototipo" in g(c_)[1], "pacote aprovado abre como protótipo", (st, h[:200])); ok("sandbox" in csp and "allow-same-origin" not in csp, "protótipo roda isolado", csp)
+    if os.environ.get("NAVEGADOR2"): print(subprocess.run([sys.executable, os.environ["NAVEGADOR2"], b["token"], ana.ck], capture_output=True, text=True, env=env))
 
     # atualização, volta e encerramento
     ok(ana.go("POST", "/sair", {})[0] == 200 and ana.go("GET", "/api/eu")[0] == 401, "sair encerra a sessão"); R2 = T + "/repo"; shutil.copytree(RAIZ, R2); open(R2 + "/app/server.py", "a").write("\nraise SystemExit(1)\n"); s = open(R2 + "/app/server.py").read().replace('if __name__ == "__main__":', 'if __name__ == "__main__":\n    raise SystemExit(1)'); open(R2 + "/app/server.py", "w").write(s); s = open(R2 + "/deploy/vps-instalar.sh").read(); open(R2 + "/deploy/vps-instalar.sh", "w").write(s.replace("seq 1 20", "seq 1 4"))

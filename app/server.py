@@ -8,7 +8,7 @@ AQUI = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [AQUI, os.path
 LOCAL = (sys.argv[sys.argv.index("--local") + 1:] + ["voce"])[0] if "--local" in sys.argv else None
 import nucleo as N, ia, shark, osm3d, plano as PL, gerador as G, verificador as V, leitor
 DOMINIO = os.environ.get("ESTALEIRO_DOMINIO", "").lower()      # vazio: roda atrás do hub do OS
-import conta, portfolio as PF
+import conta, portfolio as PF, publico as PB
 from nucleo import Erro, auditar, conf, db, exigir, mudar, papel, projeto
 API, CHAVE, APP = os.environ.get("M3D_HUB_API", ""), os.environ.get("M3D_APP_KEY", ""), os.environ.get("M3D_APP_ID", "estaleiro"); VISTOS, TR, ERROS = {}, threading.Lock(), {}
 
@@ -224,8 +224,9 @@ def _(r, v): x, p = ver_ok(r, v); return Arq(zip_de(x), "application/zip", f"{p[
 PONTE = """<script>(function(){var S={},R=%s;var L={getItem:function(k){return Object.prototype.hasOwnProperty.call(S,k)?S[k]:null},setItem:function(k,v){S[k]=String(v)},removeItem:function(k){delete S[k]},clear:function(){S={}},key:function(i){return Object.keys(S)[i]||null},get length(){return Object.keys(S).length}};
 Object.defineProperty(window,"localStorage",{value:L,configurable:true});window.m3d={user:"previa",kind:"desktop",id:"previa",mode:"online"};if(R)window.fetch=function(){return Promise.resolve(new Response(JSON.stringify({error:"Prévia: as rotas do servidor só funcionam depois de instalar."}),{status:503,headers:{"Content-Type":"application/json"}}))}})()</script>"""
 @rota("GET", "/api/versoes/{v}/previa")
-def _(r, v):
-    x, p = ver_ok(r, v); m = json.loads(x["manifesto"]); F = V.arquivos(zip_de(x)); t = m["type"]
+def _(r, v): return previa(*ver_ok(r, v))
+def previa(x, p):
+    m = json.loads(x["manifesto"]); F = V.arquivos(zip_de(x)); t = m["type"]
     if t == "service":
         exigir("app/static/index.html" in F, "este serviço não tem tela estática para mostrar; instale para ver", 404); g = lambda n: F.get("app/static/" + n, b"").decode("utf-8", "replace"); html = G.unico({"html": g("index.html"), "css": g("style.css"), "js": g("app.js")}, json.loads(p["espec"]))[0].decode()
     else: html = F.get(m.get("web") or m.get("ui") or "ui/index.html", b"").decode("utf-8", "replace")
@@ -314,7 +315,11 @@ Entregue um arquivo .m3dapp (um .zip com essa extensão) que siga exatamente o c
 
 # ---------- portfólio ----------
 @rota("GET", "/api/portfolio")
-def _(r): return [x if r.papel == "gestor" else {k: x[k] for k in ("id", "nome", "icone", "area", "descricao", "url", "situacao", "loja", "pacote")} for x in PF.listar() if r.papel != "visitante" or x.get("loja")]
+def _(r):
+    if r.papel == "gestor":
+        with db() as c: M = {m["id"]: m["estado"] for m in c.execute("SELECT id, estado FROM materiais")}
+        return [{**x, "publico": x.get("publico", x.get("loja", True)), "material": M.get(x["id"], ""), "docs": PB.docs(x), "docs_rascunho": PB.docs(x, True)} for x in PF.listar()]
+    return [x if r.papel == "gestor" else {k: x[k] for k in ("id", "nome", "icone", "area", "descricao", "url", "situacao", "loja", "pacote")} for x in PF.listar() if r.papel != "visitante" or x.get("loja")]
 @rota("POST", "/api/portfolio", "gestor")
 def _(r): return PF.gravar(r.u, r.js())
 @rota("DELETE", "/api/portfolio/{i}", "gestor")
@@ -328,7 +333,36 @@ def _(r, q):
     raise Erro("não encontrado", 404)
 @rota("POST", "/api/portfolio/{i}/projeto", "autor")
 def _(r, i):
-    x = PF.um(i); return {"id": N.criar_projeto(r.u, x["nome"], {"texto": x["descricao"] + (f"\n\nSituação: {x['falta']}" if x.get("falta") else ""), "links": x.get("url") or ""}, origem="portfólio")}
+    x = PF.um(i); p = PB._projeto_de(x)
+    if p and (p["dono"] == r.u or r.papel == "gestor"): return {"id": p["id"]}
+    pid = N.criar_projeto(r.u, x["nome"], {"texto": x["descricao"] + (f"\n\nSituação: {x['falta']}" if x.get("falta") else ""), "links": x.get("url") or ""}, origem="portfólio")
+    if r.papel == "gestor": PF.ligar(i, pid)
+    return {"id": pid}
+@rota("POST", "/api/projetos/{i}/portfolio", "gestor")
+def _(r, i):
+    p = projeto(i, r.u); ja = next((x["id"] for x in PF.listar() if x.get("projeto") == i), None)
+    if ja: return {"id": ja}
+    pl = p["dados"].get("plano") or {}; x = PF.gravar(r.u, {"nome": p["nome"], "descricao": pl.get("pitch", {}).get("frase") or pl.get("resumo") or p["dados"]["entrada"]["texto"][:300], "area": pl.get("setor", "")[:30], "falta": "Projeto em construção no Estaleiro.", "projeto": i, "pacote": ((p["dados"].get("escopo") or {}).get("pacotes") or [{}])[0].get("id", ""), "publico": False}); return x
+@rota("GET", "/api/portfolio/situacao", "gestor")
+def _(r):
+    with db() as c: t = c.execute("SELECT * FROM tarefas WHERE projeto='portfolio' ORDER BY criado DESC LIMIT 1").fetchone()
+    return {"tarefa": N.ver_tarefa(t) if t else None, "links": PB.ver_links(), "publico": bool(DOMINIO or LOCAL)}
+@rota("POST", "/api/material/preparar", "gestor")
+def _(r): b = r.js(); ids = [str(x) for x in b.get("ids") or []][:200]; fn = PB.preparar(ids, b.get("plano") is True, b.get("refazer") is True, str(b.get("instrucoes") or "")[:4000], r.u); return {"tarefa": N.tarefa("material", "portfolio", "", r.u, fn)}
+@rota("POST", "/api/material/aprovar", "gestor")
+def _(r): b = r.js(); return PB.aprovar(r.u, [str(x) for x in b.get("ids") or []], b.get("sim") is not False)
+@rota("GET", "/api/material/{i}", "gestor")
+def _(r, i): x = PF.um(i); m = PB.material(i); p = PB._projeto_de(x); return {"app": x, "material": m, "docs": PB.docs(x), "docs_rascunho": PB.docs(x, True), "plano": {"id": p["id"], "tem": bool(p["dados"].get("plano")), "ok": PB.plano_publico(p)} if p else None}
+@rota("POST", "/api/material/{i}", "gestor")
+def _(r, i): PB.salvar(r.u, i, r.js()); return {"ok": True}
+@rota("GET", "/api/material/{i}/{t}.pdf", "gestor")
+def _(r, i, t): return Arq(PB.fazer_pdf(PF.um(i), t, True), "application/pdf")
+@rota("POST", "/api/material/{i}/{t}.pdf", "gestor")
+def _(r, i, t): PB.enviar_pdf(r.u, i, t, r.bruto(25 << 20)); return {"ok": True}
+@rota("POST", "/api/links", "gestor")
+def _(r): exigir(DOMINIO or LOCAL, "links sem login só funcionam com o Estaleiro em domínio próprio: dentro do OS, todo acesso passa pelo login do hub", 409); return PB.criar_link(r.u, r.js())
+@rota("DELETE", "/api/links/{t}", "gestor")
+def _(r, t): PB.apagar_link(r.u, t); return {"ok": True}
 
 # ---------- ajustes ----------
 @rota("GET", "/api/ajustes", "gestor")
@@ -370,7 +404,7 @@ def _(r):
 
 # ---------- HTTP ----------
 class Arq:
-    def __init__(s, b, tipo, nome=None, csp=None): s.b, s.tipo, s.nome, s.csp = b, tipo, nome, csp
+    def __init__(s, b, tipo, nome=None, csp=None): s.b, s.tipo, s.nome, s.csp, s.abre = b, tipo, nome, csp, None
 CSP = "default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'self'; frame-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'"
 class H(BaseHTTPRequestHandler):
     timeout = 120; biscoito = ""; server_version = "estaleiro"; sys_version = ""
@@ -379,6 +413,7 @@ class H(BaseHTTPRequestHandler):
         if not isinstance(x, Arq): x = Arq(json.dumps(x, ensure_ascii=False).encode(), "application/json; charset=utf-8")
         s.send_response(cod)
         for k, v in (("Content-Type", x.tipo), ("Content-Length", len(x.b)), ("Cache-Control", "no-store"), ("X-Content-Type-Options", "nosniff"), ("Referrer-Policy", "same-origin"), ("Content-Security-Policy", (x.csp or "default-src 'none'") + (("; frame-ancestors 'self'" if x.csp and x.csp.startswith("sandbox") else "; frame-ancestors 'none'") if DOMINIO else "")), *((("Strict-Transport-Security", "max-age=31536000"),) if DOMINIO else ()), *((("Set-Cookie", s.biscoito),) if s.biscoito else ())): s.send_header(k, str(v))
+        if x.abre: s.send_header("Content-Disposition", f"inline; filename=\"{x.abre}\""); s.send_header("X-Robots-Tag", "noindex")
         if x.nome: s.send_header("Content-Disposition", f"attachment; filename=\"{x.nome}\"")
         s.end_headers()
         if s.command != "HEAD": s.wfile.write(x.b)
@@ -388,6 +423,11 @@ class H(BaseHTTPRequestHandler):
             if u.path == "/health": return s.sai(200, {"ok": True})
             if LOCAL: exigir(re.match(r"^(127\.0\.0\.1|localhost)(:\d+)?$", s.headers.get("Host", "")) and (m == "GET" or s.headers.get("Origin", "http://" + s.headers.get("Host", "")) == "http://" + s.headers.get("Host", "")), "origem não permitida", 403)
             if m == "GET" and u.path in ("/vendor/pdf.min.js", "/vendor/pdf.worker.min.js"): return s.sai(200, Arq(open(os.path.join(AQUI, "static", os.path.basename(u.path)), "rb").read(), "text/javascript; charset=utf-8"))
+            if (DOMINIO or LOCAL) and m == "GET" and (u.path == "/v" or u.path.startswith("/v/")):      # visitantes, sem login
+                exigir(LOCAL or s.headers.get("Host", "").lower() == DOMINIO, "endereço não reconhecido", 421); k, x, nome = PB.abrir(u.path)
+                if k == "html": return s.sai(200, Arq(x.encode(), "text/html; charset=utf-8", None, "default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'"))
+                if k == "previa": return s.sai(200, previa(*versao(x["id"])))
+                a = Arq(x, "application/pdf"); a.abre = nome; return s.sai(200, a)
             t = s.headers.get("X-M3D-Token", "")
             if DOMINIO:
                 exigir(s.headers.get("Host", "").lower() == DOMINIO, "endereço não reconhecido", 421); exigir(m == "GET" or s.headers.get("Origin") == "https://" + DOMINIO, "origem não permitida", 403)
@@ -412,13 +452,13 @@ class H(BaseHTTPRequestHandler):
                     if minimo != "visitante": r.precisa(minimo)
                     return s.sai(200, fn(r, **{a: unquote(b) for a, b in k.groupdict().items()}))
             raise Erro("não encontrado", 404)
-        except Erro as e: s.sai(e.codigo, Arq(f'<!doctype html><html lang="pt-BR"><meta charset="utf-8"><title>Estaleiro</title><p>{e}</p>'.encode(), "text/html; charset=utf-8") if u.path == "/" else {"error": str(e)})
+        except Erro as e: s.sai(e.codigo, Arq(f'<!doctype html><html lang="pt-BR"><meta charset="utf-8"><title>Estaleiro</title><p>{e}</p>'.encode(), "text/html; charset=utf-8") if u.path == "/" or u.path.startswith("/v/") else {"error": str(e)})
         except ValueError as e: s.sai(400, {"error": str(e)[:300]})
         except (BrokenPipeError, ConnectionResetError, TimeoutError): pass
         except Exception: traceback.print_exc(); s.sai(500, {"error": "erro interno; veja os logs do Estaleiro"})
     do_GET = do_POST = do_DELETE = do_HEAD = vai
 if __name__ == "__main__":
-    N.iniciar(); PF.iniciar(); conta.iniciar()
+    N.iniciar(); PF.iniciar(); PB.iniciar(); conta.iniciar()
     if LOCAL:
         with db() as c: c.execute("INSERT OR REPLACE INTO papeis VALUES(?,'gestor')", (LOCAL,))
         N.gravar_conf({"ativado": True}); print(f"Estaleiro em http://127.0.0.1:{os.environ.get('PORT', 9400)} (modo local, usuário {LOCAL})", flush=True)

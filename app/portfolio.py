@@ -3,7 +3,7 @@ import concurrent.futures, http.client, json, os, re, socket, ssl, ipaddress, ti
 from urllib.parse import urlsplit
 import osm3d, shark
 from nucleo import DADOS, Erro, auditar, conf, db, exigir, slug
-AQUI = os.path.dirname(os.path.abspath(__file__)); CAMPOS = {"nome": 60, "icone": 8, "area": 30, "descricao": 400, "url": 200, "codigo": 200, "pacote": 32, "falta": 400}
+AQUI = os.path.dirname(os.path.abspath(__file__)); CAMPOS = {"nome": 60, "icone": 8, "area": 30, "descricao": 400, "url": 200, "codigo": 200, "pacote": 32, "falta": 400, "prototipo": 300, "projeto": 40}
 def iniciar():
     with db() as c:
         c.execute("CREATE TABLE IF NOT EXISTS portfolio(id TEXT PRIMARY KEY, dados TEXT, rede TEXT DEFAULT '{}', ordem INTEGER)")
@@ -20,12 +20,15 @@ def listar():
 def um(i): x = next((x for x in listar() if x["id"] == i), None); exigir(x, "app não encontrado no portfólio", 404); return x
 def gravar(u, b):
     d = {k: str(b.get(k) or "").strip()[:n] for k, n in CAMPOS.items()}; exigir(d["nome"], "informe o nome"); i = str(b.get("id") or "") or slug(d["nome"]); exigir(re.fullmatch(r"[a-z0-9][a-z0-9-]{1,31}", i), "identificador inválido")
-    for k in ("url", "codigo"): exigir(not d[k] or re.fullmatch(r"https://[^\s\"'<>]+", d[k]), f"{'endereço' if k == 'url' else 'código'}: use https://")
-    d |= {"icone": d["icone"] or "🧩", "area": d["area"] or "Outros", "loja": b.get("loja") is not False, "privado": b.get("privado") is True}
+    for k in ("url", "codigo", "prototipo"): exigir(not d[k] or re.fullmatch(r"https://[^\s\"'<>]+", d[k]), f"{dict(url='endereço', codigo='código', prototipo='protótipo')[k]}: use https://")
+    d |= {"icone": d["icone"] or "🧩", "area": d["area"] or "Outros", "loja": b.get("loja") is not False, "publico": b.get("publico") is not False, "privado": b.get("privado") is True}
     with db() as c:
         r = c.execute("SELECT ordem FROM portfolio WHERE id=?", (i,)).fetchone(); exigir(b.get("id") or not r, "já existe um app com esse nome", 409); n = r[0] if r else c.execute("SELECT COALESCE(MAX(ordem),0)+1 FROM portfolio").fetchone()[0]
         c.execute("INSERT OR REPLACE INTO portfolio VALUES(?,?,'{}',?)", (i, json.dumps({"id": i, **d}, ensure_ascii=False), n))
     auditar(u, "portfolio_salvo", i, d["nome"]); return {"id": i}
+def ligar(i, pid):
+    """Liga o app a um projeto do Estaleiro (é dele que vem o plano de negócios)."""
+    with db() as c: r = c.execute("SELECT dados FROM portfolio WHERE id=?", (i,)).fetchone(); c.execute("UPDATE portfolio SET dados=? WHERE id=?", (json.dumps({**json.loads(r[0]), "projeto": pid}, ensure_ascii=False), i))
 def excluir(u, i):
     x = um(i)
     with db() as c: c.execute("DELETE FROM portfolio WHERE id=?", (i,))
