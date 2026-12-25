@@ -19,7 +19,7 @@ def _linhas(peda, tam, w):
     """Quebra em linhas; cada linha é uma lista de (x, texto, fonte)."""
     out, atual, x = [], [], 0.0; esp = larg(" ", tam); fim = " "
     for txt, f in peda:
-        cola = atual and not fim.isspace() and not txt[0].isspace(); fim = txt[-1]      # pontuação colada ao trecho em negrito
+        cola = bool(atual) and not fim.isspace() and not txt[0].isspace(); fim = txt[-1]      # pontuação colada ao trecho em negrito
         for p in txt.split():
             if cola: x -= esp; cola = False
             while larg(p, tam, f) > w:      # palavra maior que a linha (endereços): corta
@@ -45,7 +45,7 @@ class Doc:
             for dx, t, f in l: s.texto(MX + x + dx, s.y, t, tam, f, cor)
         s.y -= depois
     def titulo(s, t, n):
-        tam = {1: 19, 2: 14, 3: 11.5}[n]; t = _t(re.sub(r"[*`]", "", t)).strip(); s.cabe(tam * 2 + 74)
+        tam = {1: 19, 2: 14, 3: 11.5}[n]; t = _t(re.sub(r"[*`]", "", t)).strip(); s.cabe(tam * 2 + {1: 140, 2: 104, 3: 74}[n])      # não deixa título sozinho no fim da página
         if s.y < A - MT - 2: s.y -= {1: 16, 2: 12, 3: 7}[n]
         for l in _linhas([(t, "B")], tam, UTIL): s.y -= tam * 1.2; s.texto(MX, s.y, " ".join(p for _, p, _ in l), tam, "B", s.cor if n < 3 else "#1f2540")
         s.y -= 6 if n < 3 else 3
