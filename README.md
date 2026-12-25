@@ -35,7 +35,7 @@ bash deploy/vps-instalar.sh --dominio marketplace.m3d.pro
 
 Pelo GitHub: com o segredo `VPS_SSH_KEY` cadastrado neste repositório, cada push na `main` testa e publica sozinho (`.github/workflows/publicar.yml`).
 
-O script escolhe uma porta livre acima de 1000 (a partir de 3300; `--porta N` força outra), cria o serviço `estaleiro` com usuário próprio, aponta o nginx para essa porta e pede o certificado HTTPS. Antes, crie no DNS o registro A de `marketplace` para o IP da VPS. Também liga as conexões: usa a chave do Claude que já está em `/etc/m3d/comum.env` (ou nos `.env` do APPet e do SHARK) e cria no SHARK o usuário `estaleiro`, com papel editor (`--sem-conexoes` desliga). Só preenche o que estiver vazio nos Ajustes. Rodar de novo atualiza; se a versão nova não subir, volta à anterior.
+O script escolhe uma porta livre acima de 1000 (a partir de 3300; `--porta N` força outra), cria o serviço `estaleiro` com usuário próprio, aponta o nginx para essa porta e pede o certificado HTTPS. Antes, crie no DNS o registro A de `marketplace` para o IP da VPS. Também liga as conexões: usa a chave do Claude que já está em `/etc/m3d/comum.env` (ou nos `.env` do APPet e do SHARK) e cria no SHARK o usuário `estaleiro`, com papel editor (`--sem-conexoes` desliga). Só preenche o que estiver vazio nos Ajustes. Enquanto o certificado não sai, tenta de novo a cada 5 minutos (`/var/log/estaleiro-https.log`). Rodar de novo atualiza; se a versão nova não subir, volta à anterior.
 
 | Tarefa | Comando |
 |---|---|

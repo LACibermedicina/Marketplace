@@ -6,12 +6,13 @@
 #   3. nginx: tudo o que chega em http(s)://DOMINIO vai para essa porta, com HTTPS do Let's Encrypt.
 #   4. conexões: usa a chave do Claude já guardada na VPS para os apps m3d.pro e cria no SHARK o usuário "estaleiro" (editor).
 #      Só preenche o que está vazio nos Ajustes. --sem-conexoes desliga.
+#   5. se o certificado ainda não saiu, tenta de novo sozinho a cada 5 minutos (cron), sem passar do limite do Let's Encrypt.
 # Pode rodar de novo quantas vezes quiser. Não mexe nos outros apps nem mostra senhas ou códigos na tela.
 set -euo pipefail
 [ "$(id -u)" -eq 0 ] || exec sudo -E bash "$0" "$@"
 REPO="$(cd "$(dirname "$0")/.." && pwd)"; BASE="${ESTALEIRO_BASE:-/opt/estaleiro}"; OSB="${M3D_BASE:-/opt/os.m3d}"; US=estaleiro; SV=estaleiro; LE="${LE_DIR:-/etc/letsencrypt/live}"
-DOMINIO=marketplace.m3d.pro; PEDIDA=""; EMAIL=""; LIGAR=1; SHARKD="${SHARK_DIR:-/opt/shark}"; COMUM="${COMUM_ENV:-/etc/m3d/comum.env}"; APPET="${APPET_ENV:-/opt/appet/server/.env}"
-while [ $# -gt 0 ]; do case "$1" in --dominio) DOMINIO="${2:-}"; shift 2 ;; --porta) PEDIDA="${2:-}"; shift 2 ;; --email) EMAIL="${2:-}"; shift 2 ;; --sem-conexoes) LIGAR=0; shift ;; -h|--help) sed -n '2,10p' "$0"; exit 0 ;; *) echo "Opção desconhecida: $1" >&2; exit 2 ;; esac; done
+DOMINIO=marketplace.m3d.pro; PEDIDA=""; EMAIL=""; LIGAR=1; SOHTTPS=0; SHARKD="${SHARK_DIR:-/opt/shark}"; COMUM="${COMUM_ENV:-/etc/m3d/comum.env}"; APPET="${APPET_ENV:-/opt/appet/server/.env}"
+while [ $# -gt 0 ]; do case "$1" in --dominio) DOMINIO="${2:-}"; shift 2 ;; --porta) PEDIDA="${2:-}"; shift 2 ;; --email) EMAIL="${2:-}"; shift 2 ;; --sem-conexoes) LIGAR=0; shift ;; --so-https) SOHTTPS=1; shift ;; -h|--help) sed -n '2,11p' "$0"; exit 0 ;; *) echo "Opção desconhecida: $1" >&2; exit 2 ;; esac; done
 [[ "$DOMINIO" =~ ^[a-z0-9-]+(\.[a-z0-9-]+)+$ ]] || { echo "--dominio inválido" >&2; exit 2; }
 [[ -z "$PEDIDA" || "$PEDIDA" =~ ^[0-9]{4,5}$ ]] && { [ -z "$PEDIDA" ] || { [ "$PEDIDA" -gt 1000 ] && [ "$PEDIDA" -lt 65536 ]; }; } || { echo "--porta deve ser de 1001 a 65535" >&2; exit 2; }
 [[ "$EMAIL" =~ ^[A-Za-z0-9@._+-]*$ ]] || { echo "--email inválido" >&2; exit 2; }
@@ -22,6 +23,13 @@ leros(){ { grep -E "^$1=" "$ENVOS" || true; } | tail -1 | cut -d= -f2-; }
 HUB_PORTA="$(leros M3D_HUB_PORT)"; HUB_URL="$(leros M3D_HUB_URL)"; ADM_PORTA="$(leros M3D_ADMIN_PORT)"
 [[ "$HUB_PORTA" =~ ^[0-9]+$ && "$ADM_PORTA" =~ ^[0-9]+$ && "$HUB_URL" == http* ]] || { erro "$ENVOS sem as portas ou o endereço do hub"; exit 1; }
 
+exec 9>/run/estaleiro-instalar.lock; if [ "$SOHTTPS" -eq 1 ]; then flock -n 9 || exit 0; else flock 9; fi
+ENVF="$BASE/etc/estaleiro.env"; CRON=/etc/cron.d/estaleiro-https
+if [ "$SOHTTPS" -eq 1 ]; then
+  # chamado pelo cron: só o certificado, sem tocar no app
+  [ ! -f "$LE/$DOMINIO/fullchain.pem" ] || [ ! -f "$CRON" ] || rm -f "$CRON"
+  PORTA="$({ grep -E "^PORT=" "$ENVF" || true; } | tail -1 | cut -d= -f2-)"; [ -n "$PORTA" ] || { erro "Estaleiro não instalado"; exit 1; }; LIGAR=0
+else
 titulo "Pré-requisitos"
 FALTA=(); for p in curl:curl ss:iproute2 nginx:nginx certbot:certbot python3:python3; do command -v "${p%%:*}" >/dev/null || FALTA+=("${p##*:}"); done
 if [ ${#FALTA[@]} -gt 0 ]; then
@@ -103,6 +111,8 @@ if saudavel; then ok "Estaleiro $VERSAO no ar em 127.0.0.1:$PORTA"; else
   if [ -d "$BASE/app.anterior" ]; then rm -rf "$BASE/app"; mv "$BASE/app.anterior" "$BASE/app"; systemctl restart "$SV"; saudavel && av "Voltei para a versão anterior"; fi; exit 1; fi
 printf '25 4 * * * root /usr/local/bin/estaleiro-backup >> /var/log/estaleiro-backup.log 2>&1\n' > /etc/cron.d/estaleiro; chmod 644 /etc/cron.d/estaleiro
 
+fi
+
 titulo "nginx e HTTPS"
 if [ -d /etc/nginx/sites-available ]; then CONF="/etc/nginx/sites-available/$DOMINIO.conf"; LINK="/etc/nginx/sites-enabled/$DOMINIO.conf"; else CONF="/etc/nginx/conf.d/$DOMINIO.conf"; LINK=""; fi
 OUTRO="$(grep -rlsE "server_name[^;]*[[:space:]]$DOMINIO([[:space:];])" /etc/nginx/sites-enabled /etc/nginx/conf.d 2>/dev/null | grep -vxF -e "$CONF" -e "${LINK:-$CONF}" | head -1 || true)"
@@ -142,12 +152,20 @@ aplicar(){ local velho=""; if [ -f "$CONF" ]; then velho="$(mktemp)"; cp "$CONF"
   [ -z "$velho" ] || rm -f "$velho"; systemctl reload nginx; }
 aplicar
 if [ ! -f "$LE/$DOMINIO/fullchain.pem" ]; then
-  IP="$(curl -fsS4 --max-time 6 https://api.ipify.org 2>/dev/null || hostname -I | awk '{print $1}')"; DNS="$( { getent ahostsv4 "$DOMINIO" || true; } | awk 'NR==1{print $1}')"
-  if [ "$DNS" = "$IP" ]; then
+  IP="$(curl -fsS4 --max-time 6 https://api.ipify.org 2>/dev/null || hostname -I | awk '{print $1}')"
+  # o DNS da VPS pode guardar por minutos que o nome não existe: confere também num DNS público
+  DNS="$( { getent ahostsv4 "$DOMINIO" || true; } | awk 'NR==1{print $1}')"
+  [ "$DNS" = "$IP" ] || { P="$(curl -fsS --max-time 8 "https://dns.google/resolve?name=$DOMINIO&type=A" 2>/dev/null | python3 -c 'import json,sys; print(next((a["data"] for a in json.load(sys.stdin).get("Answer",[]) if a.get("type")==1),""))' 2>/dev/null || true)"; [ -z "$P" ] || DNS="$P"; }
+  FALHA="$BASE/etc/certificado-falhou"
+  if [ "$DNS" != "$IP" ]; then av "Falta o DNS: crie o registro A de $DOMINIO para $IP (hoje: ${DNS:-não existe}). O HTTPS será ativado sozinho depois disso."
+  elif [ "$SOHTTPS" -eq 1 ] && [ -n "$(find "$FALHA" -mmin -60 2>/dev/null)" ]; then av "Última tentativa falhou há menos de 1 h; aguardando"
+  else
     if [ -n "$EMAIL" ]; then M=(-m "$EMAIL"); else M=(--register-unsafely-without-email); fi
-    if certbot certonly --webroot -w /var/www/html -d "$DOMINIO" --non-interactive --agree-tos --deploy-hook 'systemctl reload nginx' "${M[@]}" >"$BASE/etc/certbot.log" 2>&1; then aplicar; ok "HTTPS ativo"; else av "O certificado falhou (veja $BASE/etc/certbot.log). Rode este script de novo mais tarde."; fi
-  else av "Falta o DNS: crie o registro A de $DOMINIO para $IP (hoje: ${DNS:-não existe}) e rode este script de novo para ativar o HTTPS."; fi
-fi
+    if certbot certonly --webroot -w /var/www/html -d "$DOMINIO" --non-interactive --agree-tos --deploy-hook 'systemctl reload nginx' "${M[@]}" >"$BASE/etc/certbot.log" 2>&1 && [ -f "$LE/$DOMINIO/fullchain.pem" ]; then rm -f "$FALHA"; aplicar; ok "HTTPS ativo"
+    else touch "$FALHA"; av "O certificado não saiu. Motivo informado pelo certbot:"; grep -vE '^[[:space:]]*$|^Saving debug|^- - -' "$BASE/etc/certbot.log" | tail -12 | sed 's/^/    /'; fi
+  fi
+  if [ ! -f "$LE/$DOMINIO/fullchain.pem" ]; then printf '*/5 * * * * root bash %s --dominio %s%s --so-https >> /var/log/estaleiro-https.log 2>&1\n' "$REPO/deploy/vps-instalar.sh" "$DOMINIO" "${EMAIL:+ --email $EMAIL}" > "$CRON"; chmod 644 "$CRON"; ok "Vou tentar de novo sozinho a cada 5 minutos"; else rm -f "$CRON"; fi
+else rm -f "$CRON"; fi
 ok "nginx: $DOMINIO -> 127.0.0.1:$PORTA"
 
 if [ "$LIGAR" -eq 1 ]; then

@@ -18,11 +18,12 @@ exe("systemctl", f'''#!/bin/bash
 echo "$*" >> {T}/systemctl.log
 case "$1 $2" in
  "restart estaleiro") [ -f {T}/pid ] && kill $(cat {T}/pid) 2>/dev/null; sleep .5
-   U=/etc/systemd/system/estaleiro.service; set -a; . "$(grep ^EnvironmentFile= $U | cut -d= -f2-)"; set +a; cd {BASE}/data; HOME={BASE}/data PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 setsid setpriv --reuid estaleiro --regid estaleiro --clear-groups $(grep ^ExecStart= $U | cut -d= -f2-) >> {T}/svc.log 2>&1 < /dev/null & echo $! > {T}/pid ;;
+   U=/etc/systemd/system/estaleiro.service; set -a; . "$(grep ^EnvironmentFile= $U | cut -d= -f2-)"; set +a; cd {BASE}/data; HOME={BASE}/data PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 setsid setpriv --reuid estaleiro --regid estaleiro --clear-groups $(grep ^ExecStart= $U | cut -d= -f2-) >> {T}/svc.log 2>&1 < /dev/null 9>&- & echo $! > {T}/pid ;;
  "reload nginx") nginx -s reload ;; esac; exit 0''')
 exe("getent", f'''#!/bin/bash
 [ "$2" = {D} ] && {{ [ -f {T}/dns ] && echo "159.223.22.82 STREAM {D}"; exit 0; }}; exec /usr/bin/getent "$@"''')
 exe("certbot", f'''#!/bin/bash
+[ -f {T}/le-falha ] && {{ echo 'Detail: 159.223.22.82: Invalid response'; exit 1; }}
 mkdir -p {T}/le/{D}; openssl req -x509 -newkey rsa:2048 -nodes -days 2 -subj /CN={D} -addext subjectAltName=DNS:{D} -keyout {T}/le/{D}/privkey.pem -out {T}/le/{D}/fullchain.pem 2>/dev/null''')
 exe("curl", f'''#!/bin/bash
 for a in "$@"; do [ "$a" = https://api.ipify.org ] && {{ echo 159.223.22.82; exit 0; }}; done
@@ -51,7 +52,10 @@ try:
     c, t = instalar(); ok(c == 0 and "Porta interna 3302" in t, "escolhe a primeira porta livre: pula a ocupada (3300) e a citada no nginx (3301)", t); ok("Falta o DNS" in t and "159.223.22.82" in t, "sem DNS, instala e diz qual registro criar", t)
     open(T + "/comum.env", "w").write("STRIPE_SECRET_KEY=sk_nao_ler\nANTHROPIC_API_KEY='chave-comum'\n"); shutil.copytree(SHR + "/server", T + "/sk/server"); open(T + "/sk/server/.env", "w").write("SHARK_PUBLIC_URL=http://127.0.0.1:3998\nSHARK_PASSWORD=p1\nPORT=3998\n"); os.makedirs(T + "/sk/server/data/projects"); subprocess.run(["chown", "-R", "nobody", T + "/sk"], check=True)
     procs.append(subprocess.Popen(["setpriv", "--reuid", "nobody", "--clear-groups", "node", "server.js"], cwd=T + "/sk/server", stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)); time.sleep(1.5)
-    open(T + "/dns", "w").close(); c, t = instalar(); ok("SHARK conectado e respondendo" in t and "Claude API configurado" in t, "conexões: SHARK ligado com usuário próprio e chave do Claude reaproveitada", t); ok("chave-comum" not in t and not re.search(r"senha: \S", t) and "sk_nao" not in t, "nenhuma senha ou chave na saída", t); ok(subprocess.run(["stat", "-c", "%U", T + "/sk/server/data/users.json"], capture_output=True, text=True).stdout.strip() == "nobody", "o SHARK continua dono do próprio arquivo de usuários")
+    CR = "/etc/cron.d/estaleiro-https"; ok("não existe" in t and os.path.exists(CR), "sem certificado, agenda novas tentativas"); open(T + "/dns", "w").close(); open(T + "/le-falha", "w").close(); pid = open(T + "/pid").read()
+    c, t = instalar("--so-https"); ok(c == 0 and "Invalid response" in t and os.path.exists(CR), "se o certificado falha, mostra o motivo e mantém a tentativa", t); os.remove(T + "/le-falha"); c, t = instalar("--so-https"); ok("há menos de 1 h" in t, "não insiste antes de uma hora, para não estourar o limite", t)
+    os.utime(BASE + "/etc/certificado-falhou", (0, 0)); c, t = instalar("--so-https"); ok("HTTPS ativo" in t and not os.path.exists(CR) and open(T + "/pid").read() == pid, "a tentativa automática ativa o HTTPS, sem reiniciar o app, e encerra o agendamento", t)
+    c, t = instalar(); ok("SHARK conectado e respondendo" in t and "Claude API configurado" in t, "conexões: SHARK ligado com usuário próprio e chave do Claude reaproveitada", t); ok("chave-comum" not in t and not re.search(r"senha: \S", t) and "sk_nao" not in t, "nenhuma senha ou chave na saída", t); ok(subprocess.run(["stat", "-c", "%U", T + "/sk/server/data/users.json"], capture_output=True, text=True).stdout.strip() == "nobody", "o SHARK continua dono do próprio arquivo de usuários")
     u1 = open(T + "/sk/server/data/users.json").read(); c, t = instalar(); ok(open(T + "/sk/server/data/users.json").read().count("estaleiro") == u1.count("estaleiro") and "SHARK conectado e respondendo" in t, "rodar de novo não cria outro usuário"); ok(c == 0 and f"https://{D} no ar" in t and "Porta interna 3302" in t, "com DNS, mantém o HTTPS e a porta", t)
     cod = open(BASE + "/data/codigo-de-ativacao.txt").read().strip(); ok(cod not in t and oct(os.stat(BASE + "/etc/estaleiro.env").st_mode)[-3:] == "600", "o código de ativação não aparece na saída")
     ouve = subprocess.run("ss -ltnH", shell=True, capture_output=True, text=True).stdout; ok("127.0.0.1:3302" in ouve and "0.0.0.0:3302" not in ouve, "a porta só atende dentro da VPS")
@@ -82,6 +86,6 @@ finally:
     for p in procs: p.terminate()
     if os.path.exists(T + "/pid"): subprocess.run(["kill", open(T + "/pid").read().strip()], capture_output=True)
     subprocess.run(["nginx", "-s", "stop"], capture_output=True)
-    for f in ("/etc/nginx/conf.d/outro.conf", "/etc/nginx/conf.d/conflito.conf", f"/etc/nginx/sites-available/{D}.conf", f"/etc/nginx/sites-enabled/{D}.conf", "/etc/systemd/system/estaleiro.service", "/etc/cron.d/estaleiro", "/usr/local/bin/estaleiro-backup"):
+    for f in ("/etc/nginx/conf.d/outro.conf", "/etc/nginx/conf.d/conflito.conf", f"/etc/nginx/sites-available/{D}.conf", f"/etc/nginx/sites-enabled/{D}.conf", "/etc/systemd/system/estaleiro.service", "/etc/cron.d/estaleiro", "/etc/cron.d/estaleiro-https", "/usr/local/bin/estaleiro-backup"):
         if os.path.lexists(f): os.remove(f)
     shutil.rmtree(T, ignore_errors=True)
