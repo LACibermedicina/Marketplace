@@ -5,7 +5,7 @@ import base64, http.client, json, os, re, shutil, socket, ssl, subprocess, sys, 
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 AQUI = os.path.dirname(os.path.abspath(__file__)); RAIZ = os.path.dirname(AQUI); COMP = os.environ["OS_REPO"] + "/m3d-os/componentes"; SHR = os.environ["SHARK_REPO"]
 for k in list(os.environ):
-    if k.lower().endswith("_proxy"): del os.environ[k]
+    if k.lower().endswith("_proxy") or k in ("HOST", "PORT"): del os.environ[k]
 os.environ["PYTHONDONTWRITEBYTECODE"] = "1"; sys.dont_write_bytecode = True; T = tempfile.mkdtemp(prefix="vps-"); os.chmod(T, 0o755); os.environ["M3D_DB"] = T + "/x.db"; sys.path.insert(0, COMP); import m3d_auth as A
 D = "marketplace.m3d.pro"; TOTP = A.new_secret(); n_ok = 0; procs = []; OSB, BASE = T + "/os.m3d", T + "/estaleiro"
 def ok(c, n, x=""):

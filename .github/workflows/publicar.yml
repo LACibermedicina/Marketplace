@@ -12,7 +12,7 @@ concurrency:
   group: publicar-vps
   cancel-in-progress: false
 env:
-  HOST: ${{ vars.VPS_HOST || '159.223.22.82' }}
+  VPS: ${{ vars.VPS_HOST || '159.223.22.82' }}
   USUARIO: ${{ vars.VPS_USER || 'root' }}
   PORTA_SSH: ${{ vars.VPS_PORT || '22' }}
   DOMINIO: ${{ vars.DOMINIO || 'marketplace.m3d.pro' }}
@@ -52,14 +52,14 @@ jobs:
           if [ -z "$KEY" ]; then echo "::error::Falta o segredo VPS_SSH_KEY (Settings > Secrets and variables > Actions). Use a mesma chave dos outros apps."; exit 1; fi
           mkdir -p ~/.ssh && chmod 700 ~/.ssh
           printf '%s\n' "$KEY" | tr -d '\r' > ~/.ssh/vps && chmod 600 ~/.ssh/vps
-          for i in 1 2 3 4 5 6; do ssh-keyscan -T 15 -p "$PORTA_SSH" -H "$HOST" >> ~/.ssh/known_hosts 2>/dev/null && [ -s ~/.ssh/known_hosts ] && break; sleep 20; done
-          [ -s ~/.ssh/known_hosts ] || { echo "::error::A VPS $HOST não respondeu na porta SSH $PORTA_SSH."; exit 1; }
-          echo "SSH=ssh -i $HOME/.ssh/vps -p $PORTA_SSH -o ServerAliveInterval=30 $USUARIO@$HOST" >> "$GITHUB_ENV"
+          for i in 1 2 3 4 5 6; do ssh-keyscan -T 15 -p "$PORTA_SSH" -H "$VPS" >> ~/.ssh/known_hosts 2>/dev/null && [ -s ~/.ssh/known_hosts ] && break; sleep 20; done
+          [ -s ~/.ssh/known_hosts ] || { echo "::error::A VPS $VPS não respondeu na porta SSH $PORTA_SSH."; exit 1; }
+          echo "SSH=ssh -i $HOME/.ssh/vps -p $PORTA_SSH -o ServerAliveInterval=30 $USUARIO@$VPS" >> "$GITHUB_ENV"
           echo "SUDO=$([ "$USUARIO" = root ] && echo '' || echo 'sudo -n')" >> "$GITHUB_ENV"
       - name: Copiar o projeto para a VPS
         run: |
           $SSH "$SUDO mkdir -p '$PASTA' && $SUDO chown \$(whoami) '$PASTA' && (command -v rsync >/dev/null || ($SUDO apt-get update -qq && $SUDO apt-get install -y -qq rsync))"
-          rsync -az --delete -e "ssh -i $HOME/.ssh/vps -p $PORTA_SSH" app deploy m3dapp.json README.md LICENSE-pdfjs.txt "$USUARIO@$HOST:$PASTA/"
+          rsync -az --delete -e "ssh -i $HOME/.ssh/vps -p $PORTA_SSH" app deploy m3dapp.json README.md LICENSE-pdfjs.txt "$USUARIO@$VPS:$PASTA/"
       - name: Instalar ou atualizar
         run: |
           EXTRA=""; [ -n "$EMAIL_CERT" ] && EXTRA="--email '$EMAIL_CERT'"

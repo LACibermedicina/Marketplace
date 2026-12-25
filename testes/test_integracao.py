@@ -5,7 +5,7 @@ import base64, hashlib, http.client, io, json, os, re, shutil, subprocess, sys, 
 from urllib.parse import urlsplit, quote
 AQUI = os.path.dirname(os.path.abspath(__file__)); RAIZ = os.path.dirname(AQUI); OSR, SHR = os.environ["OS_REPO"], os.environ["SHARK_REPO"]; COMP = os.path.join(OSR, "m3d-os", "componentes")
 for k in list(os.environ):
-    if k.lower().endswith("_proxy"): del os.environ[k]
+    if k.lower().endswith("_proxy") or k in ("HOST", "PORT"): del os.environ[k]
 sys.dont_write_bytecode = True; os.environ["PYTHONDONTWRITEBYTECODE"] = "1"; T = tempfile.mkdtemp(prefix="est-e2e-"); os.environ["M3D_APP_DATA"] = T + "/nada"; os.environ["M3D_DB"] = T + "/os/m3d.db"; os.makedirs(T + "/os")
 sys.path[:0] = [COMP, AQUI]; import m3d_auth as A, claude_falso as CF
 P = dict(api=28000, adm=28443, hub=28090, int=28091, shark=28300, claude=28400); DOM = "m3d.localhost"; TOTP = A.new_secret(); n_ok = 0; procs = []
