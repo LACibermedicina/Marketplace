@@ -394,6 +394,9 @@ class H(BaseHTTPRequestHandler):
                 t = next((k.split("=", 1)[1] for k in s.headers.get("Cookie", "").split("; ") if k.startswith("__Host-estaleiro=")), ""); bk = "__Host-estaleiro=%s; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=%d"
                 if m == "POST" and u.path == "/entrar":
                     b = Ped(s, m, None, {}, "", "").js(); novo, us = conta.entrar(str(b.get("usuario", "")).strip(), str(b.get("senha", "")), s.headers.get("X-Real-IP", "") or s.client_address[0]); auditar(us, "entrou"); s.biscoito = bk % (novo, conta.DURA); return s.sai(200, {"ok": True})
+                if m == "POST" and u.path in ("/primeiro", "/senha"):
+                    b = Ped(s, m, None, {}, "", "").js(); ip = s.headers.get("X-Real-IP", "") or s.client_address[0]
+                    novo, _u = conta.primeiro(b.get("t", ""), str(b.get("senha", "")), ip) if u.path == "/primeiro" else conta.trocar_senha(conta.quem(t), str(b.get("atual", "")), str(b.get("senha", "")), ip); s.biscoito = bk % (novo, conta.DURA); return s.sai(200, {"ok": True})
                 if m == "POST" and u.path == "/sair": conta.sair(t); s.biscoito = bk % ("", 0); return s.sai(200, {"ok": True})
                 if m == "GET" and u.path == "/":
                     try: conta.quem(t)
@@ -415,7 +418,7 @@ class H(BaseHTTPRequestHandler):
         except Exception: traceback.print_exc(); s.sai(500, {"error": "erro interno; veja os logs do Estaleiro"})
     do_GET = do_POST = do_DELETE = do_HEAD = vai
 if __name__ == "__main__":
-    N.iniciar(); PF.iniciar()
+    N.iniciar(); PF.iniciar(); conta.iniciar()
     if LOCAL:
         with db() as c: c.execute("INSERT OR REPLACE INTO papeis VALUES(?,'gestor')", (LOCAL,))
         N.gravar_conf({"ativado": True}); print(f"Estaleiro em http://127.0.0.1:{os.environ.get('PORT', 9400)} (modo local, usuário {LOCAL})", flush=True)

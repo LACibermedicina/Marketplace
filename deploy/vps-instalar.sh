@@ -75,6 +75,13 @@ tar -czf "\$D/estaleiro-\$(date +%Y%m%d-%H%M%S).tar.gz" -C "\$T" estaleiro.db -C
 ls -1t "\$D"/estaleiro-*.tar.gz | tail -n +15 | xargs -r rm -f
 BK
 chmod 755 /usr/local/bin/estaleiro-backup; /usr/local/bin/estaleiro-backup
+cat > /usr/local/bin/estaleiro-acesso <<AC
+#!/usr/bin/env bash
+# Cria um link de uso único para entrar como administrador do Estaleiro e definir a senha. Também serve para quem a esqueceu.
+[ "\$(id -u)" -eq 0 ] || { echo "Rode como root" >&2; exit 1; }
+set -a; . "$ENVF"; set +a; cd "$BASE/data" && exec setpriv --reuid $US --regid $US --clear-groups env HOME="$BASE/data" PYTHONDONTWRITEBYTECODE=1 python3 "$BASE/app/acesso.py"
+AC
+chmod 755 /usr/local/bin/estaleiro-acesso
 rm -rf "$BASE/app.novo"; cp -r "$REPO/app" "$BASE/app.novo"; cp "$REPO/m3dapp.json" "$BASE/app.novo/"; find "$BASE/app.novo" -name __pycache__ -type d -prune -exec rm -rf {} +; chown -R root:root "$BASE/app.novo"; chmod -R u=rwX,go=rX "$BASE/app.novo"
 rm -rf "$BASE/app.anterior"; if [ -d "$BASE/app" ]; then mv "$BASE/app" "$BASE/app.anterior"; fi; mv "$BASE/app.novo" "$BASE/app"
 cat > "/etc/systemd/system/$SV.service" <<UNIT
@@ -187,5 +194,5 @@ fi
 titulo "Conferência"
 abre(){ for _ in 1 2 3 4; do curl -fsS --max-time 10 "https://$DOMINIO/health" >/dev/null 2>&1 && return 0; sleep 2; done; return 1; }
 if abre; then ok "https://$DOMINIO no ar"; else av "Instalado, mas https://$DOMINIO ainda não abre (DNS ou HTTPS pendente)."; fi
-[ ! -s "$BASE/data/codigo-de-ativacao.txt" ] || av "Primeiro acesso: o código de ativação está em $BASE/data/codigo-de-ativacao.txt (cat, como root). Digite-o em Ajustes."
+[ ! -s "$BASE/data/codigo-de-ativacao.txt" ] || av "Primeiro acesso: rode estaleiro-acesso (como root) para receber o link que entra sem senha."
 ok "Porta: $PORTA · registros: journalctl -u $SV -n 50 · backup: estaleiro-backup (diário, 04:25)"

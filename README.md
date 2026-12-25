@@ -40,7 +40,8 @@ O script escolhe uma porta livre acima de 1000 (a partir de 3300; `--porta N` fo
 | Tarefa | Comando |
 |---|---|
 | Porta usada | `grep ^PORT /opt/estaleiro/etc/estaleiro.env` |
-| Código de ativação | `cat /opt/estaleiro/data/codigo-de-ativacao.txt` |
+| Entrar como administrador (primeiro acesso ou senha esquecida) | `estaleiro-acesso`: mostra um link de uso único, válido por 24 h, que entra sem senha e pede para criar uma. Usuário: `admin` |
+| Código para tornar gestora uma conta do OS | `cat /opt/estaleiro/data/codigo-de-ativacao.txt` |
 | Registros | `journalctl -u estaleiro -n 50` |
 | Backup agora | `estaleiro-backup` (diário às 04:25, 14 cópias em `/opt/estaleiro/backups`) |
 

@@ -67,6 +67,17 @@ try:
     st, eu = ana.go("GET", "/api/eu"); ok(eu["usuario"] == "ana" and eu["papel"] == "visitante" and eu["dominio"] == D, "identidade vem do OS", eu); st, h = ana.go("GET", "/", cru=True); ok("O que vamos construir" in h, "a mesma página agora é o app"); ok(ana.go("POST", "/api/ativar", {"codigo": cod})[0] == 200 and not os.path.exists(BASE + "/data/codigo-de-ativacao.txt"), "ativação funciona e apaga o arquivo do código")
     st, r = ana.go("POST", "/api/os/entrar", {"usuario": "root", "senha": "senha-admin", "codigo": A.totp(TOTP, time.time() + 0)}); ok(st == 200 and r["ativado"], "console do OS pelo certificado da CA própria, sem ajuste manual", r); ok(ana.go("POST", "/api/ajustes", {"custo_plano": 5})[0] == 400, "cobrança em TM3D bloqueada fora do hub")
 
+    # administrador próprio
+    lk = lambda: re.search(r"https://marketplace\.m3d\.pro/#primeiro=([\w-]+)", subprocess.run(["/usr/local/bin/estaleiro-acesso"], env=env, capture_output=True, text=True).stdout)[1]
+    k1, k2 = lk(), lk(); z = Nav(); ok(z.go("POST", "/primeiro", {"t": k1, "senha": "uma senha bem longa"})[0] == 401 and z.go("POST", "/primeiro", {"t": "", "senha": "uma senha bem longa"})[0] == 401, "link antigo ou vazio não entra"); ok(z.go("POST", "/primeiro", {"t": k2, "senha": "curta"})[0] == 400, "senha curta é recusada sem gastar o link")
+    st, r = z.go("POST", "/primeiro", {"t": k2, "senha": "uma senha bem longa"}); ok(st == 200 and z.go("GET", "/api/eu")[1]["papel"] == "gestor", "link entra sem senha, cria a senha e abre como gestor", r); ok(Nav().go("POST", "/primeiro", {"t": k2, "senha": "outra senha longa"})[0] == 401, "o link vale uma vez só")
+    y = Nav(); ok(y.go("POST", "/entrar", {"usuario": "admin", "senha": "senha errada 123"})[0] == 401 and y.go("POST", "/entrar", {"usuario": "admin", "senha": "uma senha bem longa"})[0] == 200, "depois, entra com admin e a senha criada")
+    time.sleep(61)      # limite de 10 tentativas por minuto
+    ok(z.go("POST", "/senha", {"atual": "x", "senha": "terceira senha longa"})[0] == 403 and z.go("POST", "/senha", {"atual": "uma senha bem longa", "senha": "terceira senha longa"})[0] == 200 and z.go("GET", "/api/eu")[0] == 200 and y.go("GET", "/api/eu")[0] == 401, "trocar a senha mantém esta sessão e encerra as outras")
+    ok("terceira" not in subprocess.run(["grep", "-ac", "terceira", BASE + "/data/estaleiro.db"], capture_output=True, text=True).stdout and subprocess.run(["grep", "-aq", "terceira senha", BASE + "/data/estaleiro.db"]).returncode == 1, "a senha não fica gravada em texto"); adm("POST", "/admin/users", {"name": "admin", "password": "senha-do-os-1"}, S); time.sleep(61); ok(Nav().go("POST", "/entrar", {"usuario": "admin", "senha": "senha-do-os-1"})[0] == 401, "um usuário admin do OS não vira o administrador daqui")
+
+    if os.environ.get("NAVEGADOR"): time.sleep(61); print(subprocess.run([sys.executable, os.environ["NAVEGADOR"], lk()], capture_output=True, text=True, env=env))
+
     # portfólio
     L = ana.go("GET", "/api/portfolio")[1]; ok(len(L) == 40 and sum(x["situacao"] == "no_ar" for x in L) == 25 and sum(x["situacao"] == "pacote" for x in L) == 3, "40 apps no portfólio"); ok(not any(x["privado"] and x["codigo"] for x in L), "repositórios privados sem endereço exposto"); ids = [x["id"] for x in L]
     st, r = ana.go("POST", "/api/portfolio/acao/hub", {"ids": ids}); ok(st == 200 and len(r["registrados"]) == 24 and any("próprio OS" in p["motivo"] for p in r["pulados"]), "24 apps com endereço registrados no hub do OS", r); hb = {a["id"]: a for a in adm("GET", "/admin/hub", s=S)["apps"]}; ok(hb["appet"]["upstream"] == "https://appet.m3d.pro" and hb["appet"]["status"] == "draft" and hb["appet"]["visibility"] == "restricted", "entram como rascunho restrito"); ok(len(ana.go("POST", "/api/portfolio/acao/hub", {"ids": ids})[1]["registrados"]) == 0, "repetir não duplica")
@@ -86,6 +97,6 @@ finally:
     for p in procs: p.terminate()
     if os.path.exists(T + "/pid"): subprocess.run(["kill", open(T + "/pid").read().strip()], capture_output=True)
     subprocess.run(["nginx", "-s", "stop"], capture_output=True)
-    for f in ("/etc/nginx/conf.d/outro.conf", "/etc/nginx/conf.d/conflito.conf", f"/etc/nginx/sites-available/{D}.conf", f"/etc/nginx/sites-enabled/{D}.conf", "/etc/systemd/system/estaleiro.service", "/etc/cron.d/estaleiro", "/etc/cron.d/estaleiro-https", "/usr/local/bin/estaleiro-backup"):
+    for f in ("/etc/nginx/conf.d/outro.conf", "/etc/nginx/conf.d/conflito.conf", f"/etc/nginx/sites-available/{D}.conf", f"/etc/nginx/sites-enabled/{D}.conf", "/etc/systemd/system/estaleiro.service", "/etc/cron.d/estaleiro", "/etc/cron.d/estaleiro-https", "/usr/local/bin/estaleiro-backup", "/usr/local/bin/estaleiro-acesso"):
         if os.path.lexists(f): os.remove(f)
     shutil.rmtree(T, ignore_errors=True)
