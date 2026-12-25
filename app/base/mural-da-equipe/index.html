@@ -1,0 +1,9 @@
+<!doctype html>
+<html lang="pt-BR">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mural da equipe</title><link rel="stylesheet" href="style.css"></head>
+<body><main>
+<header><h1>Mural da equipe</h1><p id="saldo"></p></header>
+<form id="novo"><label for="texto">Recado para todos</label><textarea id="texto" maxlength="500" rows="3" required></textarea>
+<div class="linha"><label class="marca"><input type="checkbox" id="destaque"> <span id="preco">Destacar</span></label><button>Publicar</button></div></form>
+<p id="aviso" role="status"></p><section id="recados" aria-label="Recados"></section>
+</main><script src="app.js" defer></script></body></html>

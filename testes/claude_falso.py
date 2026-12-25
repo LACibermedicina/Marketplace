@@ -1,0 +1,36 @@
+"""Claude API de mentira para os testes: responde no formato da API (streaming e pesquisa) com conteúdo fixo. Não mede a qualidade do que o Claude gera."""
+import json, os, sys, threading
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+sys.path[:0] = [os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "app"), os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "app", "vendor")]
+PEDIDOS = []
+PLANO = {"nome": "Oficina em Dia", "resumo": "Aplicativo para pequenas oficinas de impressão 3D registrarem orçamentos e acompanharem a equipe. Reúne o histórico de cada cliente num lugar só e reduz o retrabalho com planilhas. Começa pelo grupo M3D e depois é oferecido a outras oficinas.", "problema": "Orçamentos ficam espalhados em conversas e planilhas, e ninguém sabe qual valor foi combinado.", "solucao": "Um app simples para registrar, calcular e consultar orçamentos, com um mural para a equipe.", "setor": "Software para manufatura", "regiao": "Brasil", "estagio": "Ideia",
+ "perfil": {"escopo": "Orçamento e mural; sem emissão fiscal.", "objetivo": "50 oficinas pagantes em 12 meses.", "missao": "Dar clareza ao trabalho da oficina.", "visao": "Ser o caderno digital das oficinas.", "proposta_valor": "Orçamento em um minuto, com histórico.", "publico": "Oficinas de impressão 3D com até 10 pessoas.", "modelo_negocio": "Assinatura mensal e créditos TM3D.", "diferenciais": "Funciona sem internet nas estações."},
+ "mercado": {"tam_mi": 120, "sam_mi": 30, "som_mi": 1.5, "calculo": "Estimativa: 20 mil oficinas a R$ 500 por mês; alcance de 25%.", "tendencias": ["Produção sob demanda"], "regulacao": ["LGPD para dados de clientes"]},
+ "concorrentes": [{"nome": "Planilhas", "forte": "Grátis", "fraco": "Sem histórico por cliente", "diferenciar": "Cálculo e busca prontos"}], "canais": [{"canal": "Grupos de makers", "como": "Demonstrações curtas", "metrica": "Testes iniciados", "prioridade": "alta"}],
+ "financeiro": {"investimento": 60000, "novos_mes1": 8, "crescimento_mes_pct": 12, "cancelamento_pct": 4, "ticket_mensal": 149, "custo_variavel_pct": 15, "custo_fixo_mensal": 9000, "premissas": [{"item": "Receita por cliente", "valor": "R$ 149 por mês", "origem": "estimado", "fonte": ""}, {"item": "Público", "valor": "Oficinas pequenas", "origem": "fonte", "fonte": "descrição do usuário"}]},
+ "marcos": [{"prazo": "Mês 2", "entrega": "MVP em uso na M3D"}], "riscos": [{"risco": "Baixa adesão fora do grupo", "impacto": "alto", "mitigacao": "Piloto gratuito com 5 oficinas"}], "acoes": [{"periodo": "30 dias", "acao": "Lançar o MVP interno", "indicador": "20 orçamentos registrados"}, {"periodo": "12 meses", "acao": "Vender fora do grupo", "indicador": "50 oficinas"}],
+ "criterios": [{"nome": n, "nota": k, "justificativa": "Ainda sem validação externa.", "melhoria": "Entrevistar oficinas."} for n, k in (("Mercado", 6), ("Produto", 7), ("Modelo de negócio", 6), ("Tração", 2), ("Equipe", 6), ("Diferencial", 5))], "pitch": {"frase": "O caderno digital da oficina 3D.", "elevador": "Oficinas perdem dinheiro com orçamentos perdidos. O Oficina em Dia guarda tudo em um minuto."}, "perguntas": ["Quantos orçamentos a oficina faz por semana?"]}
+def pac(i, n, ic, t, d, comp=False, cob=()): return {"id": i, "name": n, "icon": ic, "description": d, "type": t, "motivo_tipo": "Dados comuns à equipe." if comp else "Cada pessoa cuida dos próprios dados.", "kinds": ["desktop", "phone"], "dados_compartilhados": comp, "telas": [{"nome": "Principal", "objetivo": "Fazer tudo em uma tela"}], "funcionalidades": ["Registrar", "Consultar"], "dados": ["Registros do usuário"], "cobrancas": list(cob), "criterios_aceite": ["Registrar um item e vê-lo na lista", "Mostrar aviso quando a lista está vazia"], "hub": {"category": "Oficina", "tagline": d[:100], "billing": "once" if comp else "free", "price": 30 if comp else 0, "spend_limit": 50 if comp else 0}}
+ESCOPO = {"resumo_tecnico": "Um app de tela para as tarefas da oficina e um mural comum no servidor.", "pacotes": [pac("oficina-tarefas", "Tarefas da oficina", "🛠️", "client", "Tarefas de cada pessoa, com uso sem internet."), pac("oficina-mural", "Mural da oficina", "📌", "service", "Recados da equipe, com destaque pago.", True, [{"acao": "Destacar recado", "creditos": 2}])], "tarefas": [{"titulo": "Convidar 5 oficinas para o piloto", "pacote": "", "fase": "MVP", "tipo": "negócio"}], "fora_do_escopo": ["Nota fiscal: depende de API de terceiros"]}
+class C(BaseHTTPRequestHandler):
+    protocol_version = "HTTP/1.0"
+    def log_message(s, *a): pass
+    def do_POST(s):
+        b = json.loads(s.rfile.read(int(s.headers["Content-Length"]))); PEDIDOS.append({"corpo": b, "chave": s.headers.get("x-api-key"), "versao": s.headers.get("anthropic-version")})
+        if b.get("tools"):
+            return s.j({"stop_reason": "end_turn", "usage": {"input_tokens": 900, "output_tokens": 200}, "content": [{"type": "text", "text": "O setor cresce.", "citations": [{"type": "web_search_result_location", "url": "https://exemplo.com/pesquisa", "title": "Pesquisa setorial"}]}]})
+        q = json.dumps(b["messages"], ensure_ascii=False); sch = (b.get("output_config") or {}).get("format", {}).get("schema", {}).get("properties", {}); via_shark = "Responda SOMENTE com um JSON" in str(b.get("system")); import gerador as G
+        if "ok" in sch: o = {"ok": True}
+        elif "app_py" in sch or "html" in sch:
+            nome = "mural-da-equipe" if "app_py" in sch else "lista-de-tarefas"; o = G._base(nome) | {"criterios": [{"criterio": "Registrar um item e vê-lo na lista", "como": "Formulário no topo e lista logo abaixo"}], "notas": ""}
+            if "app_py" in sch and "reprovou" not in q: o["app_py"] = "import subprocess\n" + o["app_py"]      # 1ª tentativa reprovada de propósito
+            if "maiores" in q: o["css"] += "\nbutton{font-size:20px}"
+            o["html"] = o["html"].replace('<script src="app.js" defer></script>', "").replace("</head>", '<script src="app.js" defer></script></head>')      # caso comum: script adiado no head
+        elif "pacotes" in sch: o = ESCOPO
+        else: o = PLANO
+        t = json.dumps(o, ensure_ascii=False); t = "```json\n" + t + "\n```" if via_shark else t
+        ev = [{"type": "message_start", "message": {"usage": {"input_tokens": 1200, "cache_read_input_tokens": 0}}}, {"type": "content_block_start", "index": 0, "content_block": {"type": "text", "text": ""}}] + [{"type": "content_block_delta", "index": 0, "delta": {"type": "text_delta", "text": t[i:i + 700]}} for i in range(0, len(t), 700)] + [{"type": "message_delta", "delta": {"stop_reason": "end_turn"}, "usage": {"output_tokens": len(t) // 4}}, {"type": "message_stop"}]
+        s.send_response(200); s.send_header("Content-Type", "text/event-stream"); s.end_headers()
+        for e in ev: s.wfile.write(f"event: {e['type']}\ndata: {json.dumps(e)}\n\n".encode())
+    def j(s, o): b = json.dumps(o).encode(); s.send_response(200); s.send_header("Content-Type", "application/json"); s.send_header("Content-Length", str(len(b))); s.end_headers(); s.wfile.write(b)
+def subir(porta): v = ThreadingHTTPServer(("127.0.0.1", porta), C); threading.Thread(target=v.serve_forever, daemon=True).start(); return v

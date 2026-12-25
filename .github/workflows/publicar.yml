@@ -1,0 +1,66 @@
+# Testa e publica o Estaleiro na VPS a cada push na main (ou Actions > "Publicar na VPS" > Run workflow).
+# Segredo OBRIGATÓRIO (Settings > Secrets and variables > Actions): VPS_SSH_KEY, a mesma chave dos outros apps m3d.pro.
+# Variáveis opcionais: VPS_HOST, VPS_USER, VPS_PORT, DOMINIO, EMAIL_CERT
+name: Publicar na VPS
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: publicar-vps
+  cancel-in-progress: false
+env:
+  HOST: ${{ vars.VPS_HOST || '159.223.22.82' }}
+  USUARIO: ${{ vars.VPS_USER || 'root' }}
+  PORTA_SSH: ${{ vars.VPS_PORT || '22' }}
+  DOMINIO: ${{ vars.DOMINIO || 'marketplace.m3d.pro' }}
+  EMAIL_CERT: ${{ vars.EMAIL_CERT || '' }}
+  PASTA: /opt/estaleiro/repo
+jobs:
+  testar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/checkout@v5
+        with: { repository: LACibermedicina/os.m3d, path: .os }
+      - uses: actions/checkout@v5
+        with: { repository: LACibermedicina/shark, path: .shark }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: pip install --quiet 'cryptography>=42'
+      - name: Montar e conferir o pacote
+        run: sh empacotar.sh
+      - name: Percurso completo com o OS e o SHARK
+        run: OS_REPO="$PWD/.os" SHARK_REPO="$PWD/.shark" python testes/test_integracao.py
+      - uses: actions/upload-artifact@v4
+        with: { name: estaleiro.m3dapp, path: estaleiro.m3dapp }
+  publicar:
+    needs: testar
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - name: Preparar SSH
+        env:
+          KEY: ${{ secrets.VPS_SSH_KEY }}
+        run: |
+          if [ -z "$KEY" ]; then echo "::error::Falta o segredo VPS_SSH_KEY (Settings > Secrets and variables > Actions). Use a mesma chave dos outros apps."; exit 1; fi
+          mkdir -p ~/.ssh && chmod 700 ~/.ssh
+          printf '%s\n' "$KEY" | tr -d '\r' > ~/.ssh/vps && chmod 600 ~/.ssh/vps
+          for i in 1 2 3 4 5 6; do ssh-keyscan -T 15 -p "$PORTA_SSH" -H "$HOST" >> ~/.ssh/known_hosts 2>/dev/null && [ -s ~/.ssh/known_hosts ] && break; sleep 20; done
+          [ -s ~/.ssh/known_hosts ] || { echo "::error::A VPS $HOST não respondeu na porta SSH $PORTA_SSH."; exit 1; }
+          echo "SSH=ssh -i $HOME/.ssh/vps -p $PORTA_SSH -o ServerAliveInterval=30 $USUARIO@$HOST" >> "$GITHUB_ENV"
+          echo "SUDO=$([ "$USUARIO" = root ] && echo '' || echo 'sudo -n')" >> "$GITHUB_ENV"
+      - name: Copiar o projeto para a VPS
+        run: |
+          $SSH "$SUDO mkdir -p '$PASTA' && $SUDO chown \$(whoami) '$PASTA' && (command -v rsync >/dev/null || ($SUDO apt-get update -qq && $SUDO apt-get install -y -qq rsync))"
+          rsync -az --delete -e "ssh -i $HOME/.ssh/vps -p $PORTA_SSH" app deploy m3dapp.json README.md LICENSE-pdfjs.txt "$USUARIO@$HOST:$PASTA/"
+      - name: Instalar ou atualizar
+        run: |
+          EXTRA=""; [ -n "$EMAIL_CERT" ] && EXTRA="--email '$EMAIL_CERT'"
+          $SSH "$SUDO bash '$PASTA/deploy/vps-instalar.sh' --dominio '$DOMINIO' $EXTRA"

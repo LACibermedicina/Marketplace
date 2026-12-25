@@ -1,0 +1,7 @@
+{
+  "schema": 1, "id": "estaleiro", "name": "Estaleiro", "version": "1.1.0", "icon": "🏗️",
+  "description": "Da ideia ao app publicado: plano de negócios pelo SHARK, pacotes gerados pelo Claude e liberação no OS.",
+  "type": "service", "runtime": "process", "autostart": true,
+  "process": { "cmd": ["python3", "server.py"], "cwd": "app", "port": 9400 },
+  "hub": { "subdomain": "estaleiro", "price": 0, "billing": "free", "category": "Gestão", "tagline": "Transforma ideias em planos, planos em pacotes e pacotes em apps do OS.", "spend_limit": 200 }
+}

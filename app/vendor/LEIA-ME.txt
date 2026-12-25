@@ -1,0 +1,2 @@
+Cópias sem alteração de LACibermedicina/os.m3d (versão 0.8.2, commit da66a6f), pasta m3d-os/componentes.
+O Estaleiro valida e converte com o mesmo código do servidor. Ao atualizar o OS, copie de novo estes dois arquivos.

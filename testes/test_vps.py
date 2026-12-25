@@ -1,0 +1,87 @@
+#!/usr/bin/env python3
+"""Instalador da VPS e domínio próprio: nginx, hub, console e SHARK de verdade; systemd, certbot e DNS simulados. Rode como root em máquina descartável.
+Uso: OS_REPO=... SHARK_REPO=... python3 testes/test_vps.py"""
+import base64, http.client, json, os, re, shutil, socket, ssl, subprocess, sys, tempfile, threading, time
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+AQUI = os.path.dirname(os.path.abspath(__file__)); RAIZ = os.path.dirname(AQUI); COMP = os.environ["OS_REPO"] + "/m3d-os/componentes"; SHR = os.environ["SHARK_REPO"]
+for k in list(os.environ):
+    if k.lower().endswith("_proxy"): del os.environ[k]
+os.environ["PYTHONDONTWRITEBYTECODE"] = "1"; sys.dont_write_bytecode = True; T = tempfile.mkdtemp(prefix="vps-"); os.chmod(T, 0o755); os.environ["M3D_DB"] = T + "/x.db"; sys.path.insert(0, COMP); import m3d_auth as A
+D = "marketplace.m3d.pro"; TOTP = A.new_secret(); n_ok = 0; procs = []; OSB, BASE = T + "/os.m3d", T + "/estaleiro"
+def ok(c, n, x=""):
+    global n_ok
+    if not c: print("✖", n, x); print(open(T + "/svc.log").read()[-2500:] if os.path.exists(T + "/svc.log") else ""); sys.exit(1)
+    n_ok += 1; print("✔", n)
+B = T + "/bin"; os.makedirs(B); os.makedirs(OSB + "/etc"); os.makedirs(OSB + "/data/pki"); os.makedirs(T + "/le")
+def exe(n, t): open(f"{B}/{n}", "w").write(t); os.chmod(f"{B}/{n}", 0o755)
+exe("systemctl", f'''#!/bin/bash
+echo "$*" >> {T}/systemctl.log
+case "$1 $2" in
+ "restart estaleiro") [ -f {T}/pid ] && kill $(cat {T}/pid) 2>/dev/null; sleep .5
+   U=/etc/systemd/system/estaleiro.service; set -a; . "$(grep ^EnvironmentFile= $U | cut -d= -f2-)"; set +a; cd {BASE}/data; HOME={BASE}/data PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 setsid setpriv --reuid estaleiro --regid estaleiro --clear-groups $(grep ^ExecStart= $U | cut -d= -f2-) >> {T}/svc.log 2>&1 < /dev/null & echo $! > {T}/pid ;;
+ "reload nginx") nginx -s reload ;; esac; exit 0''')
+exe("getent", f'''#!/bin/bash
+[ "$2" = {D} ] && {{ [ -f {T}/dns ] && echo "159.223.22.82 STREAM {D}"; exit 0; }}; exec /usr/bin/getent "$@"''')
+exe("certbot", f'''#!/bin/bash
+mkdir -p {T}/le/{D}; openssl req -x509 -newkey rsa:2048 -nodes -days 2 -subj /CN={D} -addext subjectAltName=DNS:{D} -keyout {T}/le/{D}/privkey.pem -out {T}/le/{D}/fullchain.pem 2>/dev/null''')
+exe("curl", f'''#!/bin/bash
+for a in "$@"; do [ "$a" = https://api.ipify.org ] && {{ echo 159.223.22.82; exit 0; }}; done
+exec /usr/bin/curl --resolve {D}:443:127.0.0.1 -k "$@"''')
+env = {**os.environ, "PATH": B + ":" + os.environ["PATH"], "M3D_BASE": OSB, "ESTALEIRO_BASE": BASE, "LE_DIR": T + "/le", "SHARK_DIR": T + "/sk", "COMUM_ENV": T + "/comum.env", "APPET_ENV": T + "/nada.env"}
+def instalar(*a): r = subprocess.run(["bash", RAIZ + "/deploy/vps-instalar.sh", *a], env=env, capture_output=True, text=True); return r.returncode, re.sub(r"\033\[\d+m", "", r.stdout + r.stderr)
+class Nav:
+    def __init__(s): s.ck = ""
+    def go(s, m, p, b=None, origem="https://" + D, cru=False, **h):
+        x = http.client.HTTPSConnection("127.0.0.1", 443, timeout=60, context=ssl._create_unverified_context()); x.request(m, p, json.dumps(b) if b is not None else None, {"Host": D, "Cookie": s.ck, **({"Origin": origem} if m != "GET" else {}), "Content-Type": "application/json", **h}); r = x.getresponse(); t = r.read().decode("utf-8", "replace"); x.close()
+        if r.getheader("Set-Cookie"): s.cab = r.getheader("Set-Cookie"); s.ck = s.cab.split(";")[0]
+        return r.status, t if cru else (json.loads(t) if t[:1] in "{[" else t)
+try:
+    c, t = instalar(); ok(c == 1 and "instale o OS antes" in t, "sem o OS na máquina, para sem mudar nada", t)
+    subprocess.run([sys.executable, COMP + "/m3d_pki.py", "init", OSB + "/data/pki"], check=True); subprocess.run([sys.executable, COMP + "/m3d_pki.py", "server", OSB + "/data/pki", "os.m3d.pro"], check=True)
+    cfg = {"M3D_HUB_PORT": 3200, "M3D_HUB_API_PORT": 3201, "M3D_ADMIN_PORT": 3203, "M3D_API_PORT": 8700, "M3D_HUB_URL": "https://os.m3d.pro", "M3D_HUB_PLAIN": 1, "M3D_HUB_TRUST_PROXY": 1, "M3D_HUB_BIND": "127.0.0.1", "M3D_ADMIN_BIND": "127.0.0.1", "M3D_API_BIND": "127.0.0.1", "M3D_SECRET": "x" * 40, "M3D_DB": OSB + "/data/m3d.db", "M3D_CERT": OSB + "/data/pki/server.crt", "M3D_KEY": OSB + "/data/pki/server.key", "M3D_ALLOW_APP_INSTALL": 1}
+    open(OSB + "/etc/m3d.env", "w").write("".join(f"{k}={v}\n" for k, v in cfg.items())); E = {**os.environ, **{k: str(v) for k, v in cfg.items()}, "M3D_ADMIN_PASSWORD": "senha-admin", "M3D_ADMIN_TOTP": TOTP}
+    subprocess.run([sys.executable, COMP + "/m3d_server.py", "--init-admin", "root"], env=E, check=True, stdout=subprocess.DEVNULL); procs.append(subprocess.Popen([sys.executable, COMP + "/m3d_server.py"], env=E, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)); time.sleep(2)
+    def adm(m, p, b=None, s=""): x = http.client.HTTPSConnection("127.0.0.1", 3203, context=ssl._create_unverified_context()); x.request(m, p, json.dumps(b) if b else None, {"Authorization": "Bearer " + s}); return json.loads(x.getresponse().read())
+    S = adm("POST", "/admin/login", {"user": "root", "password": "senha-admin", "otp": A.totp(TOTP)})["session"]
+    for u in ("ana", "bia"): adm("POST", "/admin/users", {"name": u, "password": f"senha-{u}-1"}, S)
+    adm("POST", "/admin/hub/users/ana/email", {"email": "ana@m3d.pro"}, S)
+    ocup = socket.socket(); ocup.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1); ocup.bind(("127.0.0.1", 3300)); ocup.listen(); open("/etc/nginx/conf.d/outro.conf", "w").write("server { listen 80; server_name outro.m3d.pro; location / { proxy_pass http://127.0.0.1:3301; } }\n")
+    subprocess.run(["nginx"], check=False, capture_output=True)
+
+    c, t = instalar(); ok(c == 0 and "Porta interna 3302" in t, "escolhe a primeira porta livre: pula a ocupada (3300) e a citada no nginx (3301)", t); ok("Falta o DNS" in t and "159.223.22.82" in t, "sem DNS, instala e diz qual registro criar", t)
+    open(T + "/comum.env", "w").write("STRIPE_SECRET_KEY=sk_nao_ler\nANTHROPIC_API_KEY='chave-comum'\n"); shutil.copytree(SHR + "/server", T + "/sk/server"); open(T + "/sk/server/.env", "w").write("SHARK_PUBLIC_URL=http://127.0.0.1:3998\nSHARK_PASSWORD=p1\nPORT=3998\n"); os.makedirs(T + "/sk/server/data/projects"); subprocess.run(["chown", "-R", "nobody", T + "/sk"], check=True)
+    procs.append(subprocess.Popen(["setpriv", "--reuid", "nobody", "--clear-groups", "node", "server.js"], cwd=T + "/sk/server", stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)); time.sleep(1.5)
+    open(T + "/dns", "w").close(); c, t = instalar(); ok("SHARK conectado e respondendo" in t and "Claude API configurado" in t, "conexões: SHARK ligado com usuário próprio e chave do Claude reaproveitada", t); ok("chave-comum" not in t and not re.search(r"senha: \S", t) and "sk_nao" not in t, "nenhuma senha ou chave na saída", t); ok(subprocess.run(["stat", "-c", "%U", T + "/sk/server/data/users.json"], capture_output=True, text=True).stdout.strip() == "nobody", "o SHARK continua dono do próprio arquivo de usuários")
+    u1 = open(T + "/sk/server/data/users.json").read(); c, t = instalar(); ok(open(T + "/sk/server/data/users.json").read().count("estaleiro") == u1.count("estaleiro") and "SHARK conectado e respondendo" in t, "rodar de novo não cria outro usuário"); ok(c == 0 and f"https://{D} no ar" in t and "Porta interna 3302" in t, "com DNS, mantém o HTTPS e a porta", t)
+    cod = open(BASE + "/data/codigo-de-ativacao.txt").read().strip(); ok(cod not in t and oct(os.stat(BASE + "/etc/estaleiro.env").st_mode)[-3:] == "600", "o código de ativação não aparece na saída")
+    ouve = subprocess.run("ss -ltnH", shell=True, capture_output=True, text=True).stdout; ok("127.0.0.1:3302" in ouve and "0.0.0.0:3302" not in ouve, "a porta só atende dentro da VPS")
+    time.sleep(1.5)      # os processos antigos do nginx ainda atendem por um instante depois do reload
+    x = http.client.HTTPConnection("127.0.0.1", 80); x.request("GET", "/qualquer?a=1", headers={"Host": D}); r = x.getresponse(); ok(r.status == 301 and r.getheader("Location") == f"https://{D}/qualquer?a=1", "http redireciona para https com o caminho", (r.status, r.getheader("Location"), r.read()[:200])); ok(subprocess.run([B + "/curl", "-s", "-o", "/dev/null", "-w", "%{http_code}", "-H", "Host: outro.m3d.pro", "http://127.0.0.1/"], capture_output=True, text=True).stdout == "502", "os outros sites do nginx continuam iguais")
+
+    ana, bia = Nav(), Nav(); st, h = ana.go("GET", "/", cru=True); ok(st == 200 and "Entrar no Estaleiro" in h, "sem sessão, qualquer visita cai na tela de entrada"); ok(ana.go("GET", "/api/eu")[0] == 401 and ana.go("GET", "/api/eu", **{"X-M3D-User": "ana", "X-M3D-Token": "x.y"})[0] == 401, "API fechada, inclusive com cabeçalhos forjados")
+    ok(ana.go("POST", "/entrar", {"usuario": "ana", "senha": "errada"})[0] == 401, "senha errada é recusada"); ok(ana.go("POST", "/entrar", {"usuario": "ana", "senha": "senha-ana-1"}, "https://mal.m3d.pro")[0] == 403, "pedido vindo de outro site é recusado"); st, r = ana.go("POST", "/entrar", {"usuario": "ana@m3d.pro", "senha": "senha-ana-1"}); ok(st == 200 and all(k in ana.cab for k in ("__Host-", "HttpOnly", "Secure")), "entra com o e-mail e a senha do OS", r)
+    st, eu = ana.go("GET", "/api/eu"); ok(eu["usuario"] == "ana" and eu["papel"] == "visitante" and eu["dominio"] == D, "identidade vem do OS", eu); st, h = ana.go("GET", "/", cru=True); ok("O que vamos construir" in h, "a mesma página agora é o app"); ok(ana.go("POST", "/api/ativar", {"codigo": cod})[0] == 200 and not os.path.exists(BASE + "/data/codigo-de-ativacao.txt"), "ativação funciona e apaga o arquivo do código")
+    st, r = ana.go("POST", "/api/os/entrar", {"usuario": "root", "senha": "senha-admin", "codigo": A.totp(TOTP, time.time() + 0)}); ok(st == 200 and r["ativado"], "console do OS pelo certificado da CA própria, sem ajuste manual", r); ok(ana.go("POST", "/api/ajustes", {"custo_plano": 5})[0] == 400, "cobrança em TM3D bloqueada fora do hub")
+
+    # portfólio
+    L = ana.go("GET", "/api/portfolio")[1]; ok(len(L) == 40 and sum(x["situacao"] == "no_ar" for x in L) == 25 and sum(x["situacao"] == "pacote" for x in L) == 3, "40 apps no portfólio"); ok(not any(x["privado"] and x["codigo"] for x in L), "repositórios privados sem endereço exposto"); ids = [x["id"] for x in L]
+    st, r = ana.go("POST", "/api/portfolio/acao/hub", {"ids": ids}); ok(st == 200 and len(r["registrados"]) == 24 and any("próprio OS" in p["motivo"] for p in r["pulados"]), "24 apps com endereço registrados no hub do OS", r); hb = {a["id"]: a for a in adm("GET", "/admin/hub", s=S)["apps"]}; ok(hb["appet"]["upstream"] == "https://appet.m3d.pro" and hb["appet"]["status"] == "draft" and hb["appet"]["visibility"] == "restricted", "entram como rascunho restrito"); ok(len(ana.go("POST", "/api/portfolio/acao/hub", {"ids": ids})[1]["registrados"]) == 0, "repetir não duplica")
+    shutil.copytree(SHR + "/server", T + "/shark"); procs.append(subprocess.Popen(["node", "server.js"], cwd=T + "/shark", env={**os.environ, "PORT": "3999", "SHARK_PASSWORD": "p1", "ANTHROPIC_API_KEY": "x"}, stdout=subprocess.DEVNULL)); time.sleep(1.5)
+    def sk(m, b=None): x = http.client.HTTPConnection("127.0.0.1", 3999); x.request(m, "/api/board", json.dumps(b) if b else None, {"Authorization": "Basic " + base64.b64encode(b"shark:p1").decode()}); return json.loads(x.getresponse().read())
+    sk("PUT", {"v": 2, "projects": [{"id": "a", "name": "APPET", "sum": "meu texto"}], "companies": [{"id": "c1", "name": "M3D"}], "groups": [{"id": "g", "items": []}], "settings": {"cash": 1}, "updated": 5}); ana.go("POST", "/api/ajustes", {"shark_url": "http://127.0.0.1:3999", "shark_usuario": "shark", "shark_senha": "p1"})
+    st, r = ana.go("POST", "/api/portfolio/acao/shark", {"ids": ids}); q = sk("GET"); ok(r["novos"] == 39 and r["ja_estavam"] == 1 and len(q["projects"]) == 40 and q["projects"][0]["sum"] == "meu texto" and q["groups"] and q["projects"][1]["companyId"] == "c1" and q["updated"] > 5, "39 projetos novos no SHARK, sem mexer no que já existia", r); ok(ana.go("POST", "/api/portfolio/acao/shark", {"ids": ids})[1]["novos"] == 0, "repetir não duplica no SHARK")
+    if os.environ.get("QUADRO"): shutil.copy(T + "/shark/data/board.json", os.environ["QUADRO"])
+    bia.go("POST", "/entrar", {"usuario": "bia", "senha": "senha-bia-1"}); v = bia.go("GET", "/api/vitrine")[1]; ok(len(v["portfolio"]) == 40 and "falta" not in v["portfolio"][0], "visitante vê os 40 no Marketplace, sem as notas internas"); ok(bia.go("POST", "/api/portfolio", {"nome": "x"})[0] == 403, "só gestor muda o portfólio"); st, r = ana.go("POST", "/api/portfolio", {"nome": "Novo", "url": "javascript:alert(1)"}); ok(st == 400, "endereço que não é https é recusado")
+
+    # atualização, volta e encerramento
+    ok(ana.go("POST", "/sair", {})[0] == 200 and ana.go("GET", "/api/eu")[0] == 401, "sair encerra a sessão"); R2 = T + "/repo"; shutil.copytree(RAIZ, R2); open(R2 + "/app/server.py", "a").write("\nraise SystemExit(1)\n"); s = open(R2 + "/app/server.py").read().replace('if __name__ == "__main__":', 'if __name__ == "__main__":\n    raise SystemExit(1)'); open(R2 + "/app/server.py", "w").write(s); s = open(R2 + "/deploy/vps-instalar.sh").read(); open(R2 + "/deploy/vps-instalar.sh", "w").write(s.replace("seq 1 20", "seq 1 4"))
+    r = subprocess.run(["bash", R2 + "/deploy/vps-instalar.sh"], env=env, capture_output=True, text=True); ok(r.returncode == 1 and "Voltei para a versão anterior" in r.stdout and bia.go("GET", "/health")[0] == 200, "versão com defeito volta sozinha para a anterior", r.stdout + r.stderr); ok(len([f for f in os.listdir(BASE + "/backups") if f.endswith(".gz")]) >= 1, "backup feito antes de atualizar")
+    open("/etc/nginx/conf.d/conflito.conf", "w").write(f"server {{ listen 80; server_name {D}; }}\n"); c, t = instalar(); ok(c == 1 and "já responde por" in t, "se outro site já usa o domínio, avisa e não altera o nginx", t)
+    ok("40" == str(len(json.loads(open(RAIZ + "/app/portfolio.json").read()))), "lista inicial íntegra"); print(f"\n{n_ok} verificações passaram")
+finally:
+    for p in procs: p.terminate()
+    if os.path.exists(T + "/pid"): subprocess.run(["kill", open(T + "/pid").read().strip()], capture_output=True)
+    subprocess.run(["nginx", "-s", "stop"], capture_output=True)
+    for f in ("/etc/nginx/conf.d/outro.conf", "/etc/nginx/conf.d/conflito.conf", f"/etc/nginx/sites-available/{D}.conf", f"/etc/nginx/sites-enabled/{D}.conf", "/etc/systemd/system/estaleiro.service", "/etc/cron.d/estaleiro", "/usr/local/bin/estaleiro-backup"):
+        if os.path.lexists(f): os.remove(f)
+    shutil.rmtree(T, ignore_errors=True)
