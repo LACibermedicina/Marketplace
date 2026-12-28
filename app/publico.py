@@ -165,7 +165,7 @@ def _lista(l, X):
     for x in X: G.setdefault(x["area"], []).append(x)
     nav = "".join(f'<a href="#a{n}">{E(a)}</a>' for n, a in enumerate(G)) if len(G) > 1 else ""
     corpo = f'<header class="top"><div class="in"><h1>Projetos do Grupo M3D</h1><p>{len(X)} projeto{"s" if len(X) > 1 else ""}. Abra um para conhecer, testar o protótipo e baixar os documentos.</p>{"<nav aria-label=Áreas>" + nav + "</nav>" if nav else ""}</div></header><main class="in">'
-    corpo += "".join(f'<section id="a{n}" style="--c:{COR.get(a, "#1b1f4b")}"><h2>{E(a)}</h2><div class="g">' + "".join(f'<a href="/v/{l["token"]}/{E(x["id"])}">{_icone(x, 64)}<span><h3>{E(x["nome"])}</h3><p>{E(_frase(x))}</p></span></a>' for x in L) + "</div></section>" for n, (a, L) in enumerate(G.items()))
+    corpo += "".join(f'<section id="a{n}" style="--c:{COR.get(a, "#1b1f4b")}"><h2>{E(a)}</h2><div class="g">' + "".join(f'<a href="{l["base"]}/{E(x["id"])}">{_icone(x, 64)}<span><h3>{E(x["nome"])}</h3><p>{E(_frase(x))}</p></span></a>' for x in L) + "</div></section>" for n, (a, L) in enumerate(G.items()))
     return _pagina("Projetos do Grupo M3D", f"{len(X)} projetos em saúde, educação, música, negócios e engenharia.", corpo + '</main><footer class="in">Grupo M3D · m3d.pro</footer>')
 def _par(t): return "".join(f"<p>{E(p.strip())}</p>" for p in re.split(r"\n\s*\n", t) if p.strip())
 DESC = {"usuario": "Como usar, passo a passo.", "tecnico": "Arquitetura, instalação e operação.", "investidor": "Mercado, projeção de 36 meses, riscos e pitch."}
@@ -176,19 +176,26 @@ def _versao(x):
     with db() as c: v = c.execute("SELECT * FROM versoes WHERE pacote=? AND estado IN ('aprovada','instalada','substituida') ORDER BY estado='instalada' DESC, criado DESC LIMIT 1", (x.get("pacote") or x["id"],)).fetchone()
     return dict(v) if v and json.loads(v["manifesto"]).get("type") == "client" else None
 def _hotsite(l, x, varios):
-    m = material(x["id"]); d = m["dados"] if m and m["estado"] == "aprovado" else {}; D = {t: o for t, o in docs(x).items() if t != "investidor" or l["investidor"]}; b = f'/v/{l["token"]}/{x["id"]}'; pr = prototipo(x); frase = _frase(x)
+    m = material(x["id"]); d = m["dados"] if m and m["estado"] == "aprovado" else {}; D = {t: o for t, o in docs(x).items() if t != "investidor" or l["investidor"]}; b = f'{l["base"]}/{x["id"]}'; pr = prototipo(x); frase = _frase(x)
     bt = f'<a href="{E(b + "/prototipo" if pr is True else pr)}" target="_blank" rel="noopener">{"Abrir o app" if pr and pr == x.get("url") and not x.get("prototipo") else "Ver o protótipo"}</a>' if pr else "<span>Em preparação: ainda sem protótipo público.</span>"
-    corpo = f'<header class="h" style="--c:{COR.get(x["area"], "#1b1f4b")}"><div class="in">' + (f'<a class="v" href="/v/{l["token"]}">Todos os projetos</a>' if varios else '<span class="v"></span>') + f'<div class="hd">{_icone(x, 132)}<div><h1>{E(x["nome"])}</h1><p>{E(frase)}</p></div></div><div class="b">{bt}</div></div></header><main class="in d"><div><h2>O projeto</h2>{_par(d.get("sobre") or x["descricao"])}'
+    corpo = f'<header class="h" style="--c:{COR.get(x["area"], "#1b1f4b")}"><div class="in">' + (f'<a class="v" href="{l["base"]}">Todos os projetos</a>' if varios else '<span class="v"></span>') + f'<div class="hd">{_icone(x, 132)}<div><h1>{E(x["nome"])}</h1><p>{E(frase)}</p></div></div><div class="b">{bt}</div></div></header><main class="in d"><div><h2>O projeto</h2>{_par(d.get("sobre") or x["descricao"])}'
     if d.get("funcionalidades"): corpo += '<h2>O que ele faz</h2><ul class="f">' + "".join(f'<li><b>{E(f["titulo"])}</b>{E(f["texto"])}</li>' for f in d["funcionalidades"]) + "</ul>"
     corpo += "</div><aside>" + (f'<h2>Para quem</h2><p>{E(d["publico"])}</p>' if d.get("publico") else "")
     corpo += '<h2>Documentos</h2><div class="o">' + ("".join(f'<a href="{b}/{t}.pdf" target="_blank" rel="noopener"><b>{TIPOS[t]} (PDF)</b><small>{DESC[t]}</small></a>' for t in TIPOS if t in D) if D else "<p>Os documentos deste projeto ainda estão em preparação.</p>") + "</div></aside></main>"
     return _pagina(f'{x["nome"]} · Grupo M3D', frase, corpo + f'<footer class="in">{E(x["area"])} · Grupo M3D</footer>')
 def abrir(caminho):
-    """GET /v/TOKEN[/ID[/doc]] -> (tipo, conteúdo, nome do arquivo). Tudo o que não existe ou não é público dá a mesma resposta."""
-    P = caminho.strip("/").split("/")[1:]; fora = Erro("Este link não existe mais ou venceu. Peça um novo a quem o enviou.", 404)
-    if not 1 <= len(P) <= 3 or not re.fullmatch(r"[\w-]{16,40}", P[0]): raise fora
-    with db() as c: l = c.execute("SELECT * FROM links WHERE token=?", (P[0],)).fetchone()
-    if not l or l["expira"] and l["expira"] < time.time(): raise fora
+    """GET /v/TOKEN[/ID[/doc]] ou /visitante[/ID[/doc]] -> (tipo, conteúdo, nome do arquivo). Tudo o que não existe ou não é público dá a mesma resposta."""
+    P = caminho.strip("/").split("/"); livre = P[0] == "visitante"; fora = Erro("Este endereço não existe mais ou não é público." if livre else "Este link não existe mais ou venceu. Peça um novo a quem o enviou.", 404)
+    if livre:      # botão "Entrar como visitante": todos os públicos, nunca o plano de negócios
+        if not conf("visita_livre"): raise fora
+        l = {"token": "", "base": "/visitante", "ids": "", "investidor": 0}
+    else:
+        P = P[1:]
+        if not P or not re.fullmatch(r"[\w-]{16,40}", P[0]): raise fora
+        with db() as c: l = c.execute("SELECT * FROM links WHERE token=?", (P[0],)).fetchone()
+        if not l or l["expira"] and l["expira"] < time.time(): raise fora
+        l = {**dict(l), "base": "/v/" + P[0]}
+    if len(P) > 3: raise fora
     ids = set(json.loads(l["ids"])) if l["ids"] else None; X = [x for x in publicos() if ids is None or x["id"] in ids]
     if len(P) == 1:
         with db() as c: c.execute("UPDATE links SET visitas=visitas+1, ultima=? WHERE token=?", (time.time(), P[0]))

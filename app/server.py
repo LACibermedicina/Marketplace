@@ -382,6 +382,7 @@ def _(r):
         elif k in ("custo_plano", "custo_escopo", "custo_pacote", "claude_max", "tentativas", "porta_inicial"):
             a, z = {"claude_max": (4000, 128000), "tentativas": (1, 5), "porta_inicial": (1024, 60000)}.get(k, (0, 10**6)); exigir(isinstance(v, int) and not isinstance(v, bool) and a <= v <= z, f"{k}: use um inteiro de {a} a {z}"); exigir(not (DOMINIO and k.startswith("custo_") and v), "a cobrança em TM3D só funciona com o Estaleiro instalado dentro do OS"); g[k] = v
         elif k == "papel_padrao": exigir(v in ("visitante", "autor"), "papel padrão inválido"); g[k] = v
+        elif k == "visita_livre": exigir(isinstance(v, bool), "valor inválido"); g[k] = v
         elif k == "ia_plano": exigir(v in ("auto", "shark", "claude"), "opção inválida"); g[k] = v
         elif k == "claude_esforco": exigir(v in ("low", "medium", "high", "xhigh", "max"), "esforço inválido"); g[k] = v
         elif k in ("claude_modelo", "claude_modelo_plano", "claude_versao", "shark_usuario", "os_ca"): exigir("\n" not in str(v), "valor inválido"); g[k] = str(v).strip()[:200] or N.PADRAO[k]
@@ -423,7 +424,7 @@ class H(BaseHTTPRequestHandler):
             if u.path == "/health": return s.sai(200, {"ok": True})
             if LOCAL: exigir(re.match(r"^(127\.0\.0\.1|localhost)(:\d+)?$", s.headers.get("Host", "")) and (m == "GET" or s.headers.get("Origin", "http://" + s.headers.get("Host", "")) == "http://" + s.headers.get("Host", "")), "origem não permitida", 403)
             if m == "GET" and u.path in ("/vendor/pdf.min.js", "/vendor/pdf.worker.min.js"): return s.sai(200, Arq(open(os.path.join(AQUI, "static", os.path.basename(u.path)), "rb").read(), "text/javascript; charset=utf-8"))
-            if (DOMINIO or LOCAL) and m == "GET" and (u.path == "/v" or u.path.startswith("/v/")):      # visitantes, sem login
+            if (DOMINIO or LOCAL) and m == "GET" and u.path.split("/")[1] in ("v", "visitante"):      # visitantes, sem login
                 exigir(LOCAL or s.headers.get("Host", "").lower() == DOMINIO, "endereço não reconhecido", 421); k, x, nome = PB.abrir(u.path)
                 if k == "html": return s.sai(200, Arq(x.encode(), "text/html; charset=utf-8", None, "default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'"))
                 if k == "previa": return s.sai(200, previa(*versao(x["id"])))
@@ -442,7 +443,8 @@ class H(BaseHTTPRequestHandler):
                     try: conta.quem(t)
                     except Erro as e:
                         if e.codigo != 401: raise
-                        return s.sai(200, Arq(open(os.path.join(AQUI, "static", "entrar.html"), encoding="utf-8").read().replace("{{HUB}}", N.HUB_URL).encode(), "text/html; charset=utf-8", None, CSP))
+                        h = open(os.path.join(AQUI, "static", "entrar.html"), encoding="utf-8").read(); h = h if conf("visita_livre") else re.sub(r"<!--VISITA-->.*?<!--/VISITA-->", "", h, flags=re.S)
+                        return s.sai(200, Arq(h.replace("{{HUB}}", N.HUB_URL).encode(), "text/html; charset=utf-8", None, CSP))
             us = quem(t)
             if m == "GET" and u.path == "/": return s.sai(200, Arq(open(os.path.join(AQUI, "static", "index.html"), "rb").read(), "text/html; charset=utf-8", None, CSP))
             for me, rx, minimo, fn in R:
@@ -452,7 +454,7 @@ class H(BaseHTTPRequestHandler):
                     if minimo != "visitante": r.precisa(minimo)
                     return s.sai(200, fn(r, **{a: unquote(b) for a, b in k.groupdict().items()}))
             raise Erro("não encontrado", 404)
-        except Erro as e: s.sai(e.codigo, Arq(f'<!doctype html><html lang="pt-BR"><meta charset="utf-8"><title>Estaleiro</title><p>{e}</p>'.encode(), "text/html; charset=utf-8") if u.path == "/" or u.path.startswith("/v/") else {"error": str(e)})
+        except Erro as e: s.sai(e.codigo, Arq(f'<!doctype html><html lang="pt-BR"><meta charset="utf-8"><title>Estaleiro</title><p>{e}</p>'.encode(), "text/html; charset=utf-8") if u.path == "/" or u.path.split("/")[1] in ("v", "visitante") else {"error": str(e)})
         except ValueError as e: s.sai(400, {"error": str(e)[:300]})
         except (BrokenPipeError, ConnectionResetError, TimeoutError): pass
         except Exception: traceback.print_exc(); s.sai(500, {"error": "erro interno; veja os logs do Estaleiro"})
