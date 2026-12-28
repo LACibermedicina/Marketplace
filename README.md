@@ -62,7 +62,7 @@ Só em domínio próprio. Em Portfólio, o gestor cria um link que abre sem logi
 3. **Aprovar material**. Sem aprovação, o hotsite mostra só o cadastro e nenhum PDF gerado sai.
 4. **Criar link**: todos os projetos ou só os escolhidos, com prazo opcional. O plano de negócios só sai em link marcado para investidor.
 
-A tela de login também tem **Entrar como visitante** (`/visitante`): mostra, sem senha, todos os projetos públicos e os manuais aprovados, nunca o plano de negócios. Para desligar: Ajustes, Entrada de visitantes.
+A tela de login também tem **Ver portfólio sem login** (`/visitante`): mostra, sem senha, todos os projetos públicos e os manuais aprovados, nunca o plano de negócios. Para desligar: Ajustes, Entrada de visitantes.
 
 O protótipo é o endereço cadastrado ou, na falta dele, a prévia isolada do pacote aprovado. Desmarcar "Público" num app o tira de todos os links na hora; desativar o link faz o mesmo com ele inteiro. Quem tem o link pode repassá-lo.
 
