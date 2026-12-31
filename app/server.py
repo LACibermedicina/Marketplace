@@ -8,7 +8,7 @@ AQUI = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [AQUI, os.path
 LOCAL = (sys.argv[sys.argv.index("--local") + 1:] + ["voce"])[0] if "--local" in sys.argv else None
 import nucleo as N, ia, shark, osm3d, plano as PL, gerador as G, verificador as V, leitor
 DOMINIO = os.environ.get("ESTALEIRO_DOMINIO", "").lower()      # vazio: roda atrás do hub do OS
-import conta, portfolio as PF, publico as PB
+import catalogo as CT, conta, portfolio as PF, publico as PB
 from nucleo import Erro, auditar, conf, db, exigir, mudar, papel, projeto
 API, CHAVE, APP = os.environ.get("M3D_HUB_API", ""), os.environ.get("M3D_APP_KEY", ""), os.environ.get("M3D_APP_ID", "estaleiro"); VISTOS, TR, ERROS = {}, threading.Lock(), {}
 
@@ -289,7 +289,7 @@ def _(r, i): return {"log": osm3d.logs(r.u, i)}
 @rota("GET", "/api/vitrine")
 def _(r):
     ap = [{k: p[k] for k in ("id", "nome", "icone", "descricao", "tipo", "categoria", "chamada", "versao_os")} | {"preco": p["loja"].get("price", 0), "cobranca": p["loja"].get("billing", "free"), "publico": p["loja"].get("visibility") == "public", "meu": p["dono"] == r.u, "copiar": any(v["editavel"] for v in p["versoes"]) and (p["dono"] == r.u or r.papel == "gestor")} for p in pacotes("estado_os<>''") if p["loja"].get("status") == "published" and (p["loja"].get("visibility") == "public" or p["dono"] == r.u or r.papel == "gestor")]
-    return {"apps": ap, "portfolio": [{k: x[k] for k in ("id", "nome", "icone", "area", "descricao", "url", "situacao")} | {"quadro": bool((r.papel == "gestor" or x.get("publico", True)) and PB.quadro(x))} for x in PF.listar() if x.get("loja") and x["situacao"] != "instalado"], "bases": [{"id": k, "tipo": t, "nome": n, "icone": ic, "descricao": d, "categoria": c} for k, (t, n, ic, d, c) in G.BASES.items()]}
+    return {"apps": ap, "portfolio": [{k: x[k] for k in ("id", "nome", "icone", "area", "descricao", "url", "situacao")} | {"quadro": bool((r.papel == "gestor" or x.get("publico", True)) and PB.quadro(x))} for x in PF.listar() if x.get("loja") and not x.get("fora_lista") and x["situacao"] != "instalado"], "bases": [{"id": k, "tipo": t, "nome": n, "icone": ic, "descricao": d, "categoria": c} for k, (t, n, ic, d, c) in G.BASES.items()]}
 @rota("POST", "/api/vitrine/{i}/copiar", "autor")
 def _(r, i):
     """Cria um pacote seu a partir de uma base pronta ou de um app seu já publicado."""
@@ -343,10 +343,16 @@ def _(r, i):
     p = projeto(i, r.u); ja = next((x["id"] for x in PF.listar() if x.get("projeto") == i), None)
     if ja: return {"id": ja}
     pl = p["dados"].get("plano") or {}; x = PF.gravar(r.u, {"nome": p["nome"], "descricao": pl.get("pitch", {}).get("frase") or pl.get("resumo") or p["dados"]["entrada"]["texto"][:300], "area": pl.get("setor", "")[:30], "falta": "Projeto em construção no Estaleiro.", "projeto": i, "pacote": ((p["dados"].get("escopo") or {}).get("pacotes") or [{}])[0].get("id", ""), "publico": False}); return x
+@rota("POST", "/api/portfolio/sincronizar", "gestor")
+def _(r):
+    b = r.js()
+    if b.get("voltar") is True: return CT.voltar(r.u)
+    if b.get("texto"): L = CT.ler(str(b["texto"])); return CT.conciliar(L, "página colada por " + r.u, r.u)
+    x = CT.buscar(r.u); N.gravar_conf({"portfolio_erro": ""}); return x
 @rota("GET", "/api/portfolio/situacao", "gestor")
 def _(r):
     with db() as c: t = c.execute("SELECT * FROM tarefas WHERE projeto='portfolio' ORDER BY criado DESC LIMIT 1").fetchone()
-    return {"tarefa": N.ver_tarefa(t) if t else None, "links": PB.ver_links(), "publico": bool(DOMINIO or LOCAL)}
+    return {"tarefa": N.ver_tarefa(t) if t else None, "sinc": CT.situacao(), "links": PB.ver_links(), "publico": bool(DOMINIO or LOCAL)}
 @rota("GET", "/api/quadro/{i}")
 def _(r, i):
     x = PF.um(i); g = r.papel == "gestor"; exigir(g or x.get("publico", x.get("loja", True)), "app não encontrado no portfólio", 404); q = PB.quadro(x, g); exigir(q, "este app ainda não tem quadro de resumo", 404); return {"html": f"<style>{PB.QCSS}</style>" + PB.html_quadro(x, "", q)}
@@ -385,6 +391,7 @@ def _(r):
         elif k in ("custo_plano", "custo_escopo", "custo_pacote", "claude_max", "tentativas", "porta_inicial"):
             a, z = {"claude_max": (4000, 128000), "tentativas": (1, 5), "porta_inicial": (1024, 60000)}.get(k, (0, 10**6)); exigir(isinstance(v, int) and not isinstance(v, bool) and a <= v <= z, f"{k}: use um inteiro de {a} a {z}"); exigir(not (DOMINIO and k.startswith("custo_") and v), "a cobrança em TM3D só funciona com o Estaleiro instalado dentro do OS"); g[k] = v
         elif k == "papel_padrao": exigir(v in ("visitante", "autor"), "papel padrão inválido"); g[k] = v
+        elif k == "portfolio_fonte": v = str(v).strip().rstrip("/"); exigir(re.fullmatch(r"https://github\.com/[\w.-]+/[\w.-]+", v), "use o endereço do repositório: https://github.com/dono/nome"); g[k] = v
         elif k == "visita_livre": exigir(isinstance(v, bool), "valor inválido"); g[k] = v
         elif k == "ia_plano": exigir(v in ("auto", "shark", "claude"), "opção inválida"); g[k] = v
         elif k == "claude_esforco": exigir(v in ("low", "medium", "high", "xhigh", "max"), "esforço inválido"); g[k] = v
@@ -463,7 +470,7 @@ class H(BaseHTTPRequestHandler):
         except Exception: traceback.print_exc(); s.sai(500, {"error": "erro interno; veja os logs do Estaleiro"})
     do_GET = do_POST = do_DELETE = do_HEAD = vai
 if __name__ == "__main__":
-    N.iniciar(); PF.iniciar(); PB.iniciar(); conta.iniciar()
+    N.iniciar(); PF.iniciar(); CT.iniciar(); PB.iniciar(); conta.iniciar()
     if LOCAL:
         with db() as c: c.execute("INSERT OR REPLACE INTO papeis VALUES(?,'gestor')", (LOCAL,))
         N.gravar_conf({"ativado": True}); print(f"Estaleiro em http://127.0.0.1:{os.environ.get('PORT', 9400)} (modo local, usuário {LOCAL})", flush=True)

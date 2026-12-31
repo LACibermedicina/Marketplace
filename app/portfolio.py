@@ -7,16 +7,6 @@ AQUI = os.path.dirname(os.path.abspath(__file__)); CAMPOS = {"nome": 60, "icone"
 def iniciar():
     with db() as c:
         c.execute("CREATE TABLE IF NOT EXISTS portfolio(id TEXT PRIMARY KEY, dados TEXT, rede TEXT DEFAULT '{}', ordem INTEGER)")
-        if not c.execute("SELECT 1 FROM config WHERE k='portfolio_semente'").fetchone():      # só na 1ª vez: o que for excluído não volta
-            for n, x in enumerate(json.load(open(os.path.join(AQUI, "portfolio.json"), encoding="utf-8"))): c.execute("INSERT OR IGNORE INTO portfolio VALUES(?,?,'{}',?)", (x["id"], json.dumps(x, ensure_ascii=False), n))
-            c.execute("INSERT INTO config VALUES('portfolio_semente','true')"); c.execute("INSERT OR IGNORE INTO config VALUES('portfolio_lote','2')")
-        if not c.execute("SELECT 1 FROM config WHERE k='portfolio_lote'").fetchone():      # instalação antiga: entram os apps novos e mudam só os campos que ninguém editou
-            S = json.load(open(os.path.join(AQUI, "portfolio.json"), encoding="utf-8")); V = json.load(open(os.path.join(AQUI, "portfolio-antes.json"), encoding="utf-8")); n = c.execute("SELECT COALESCE(MAX(ordem),0) FROM portfolio").fetchone()[0]
-            for x in S:
-                if x.get("lote") == 2: n += 1; c.execute("INSERT OR IGNORE INTO portfolio VALUES(?,?,'{}',?)", (x["id"], json.dumps(x, ensure_ascii=False), n))
-                r = c.execute("SELECT dados FROM portfolio WHERE id=?", (x["id"],)).fetchone() if x["id"] in V else None
-                if r: d = json.loads(r[0]); d.update({k: x[k] for k, a in V[x["id"]].items() if d.get(k, "") == a}); c.execute("UPDATE portfolio SET dados=?, rede='{}' WHERE id=?", (json.dumps(d, ensure_ascii=False), x["id"]))
-            c.execute("INSERT INTO config VALUES('portfolio_lote','2')")
 def listar():
     with db() as c:
         P = {r["id"]: r for r in c.execute("SELECT id, estado_os, loja FROM pacotes").fetchall()}; out = []
@@ -30,7 +20,8 @@ def gravar(u, b):
     for k in ("url", "codigo", "prototipo"): exigir(not d[k] or re.fullmatch(r"https://[^\s\"'<>]+", d[k]), f"{dict(url='endereço', codigo='código', prototipo='protótipo')[k]}: use https://")
     d |= {"icone": d["icone"] or "🧩", "area": d["area"] or "Outros", "loja": b.get("loja") is not False, "publico": b.get("publico") is not False, "privado": b.get("privado") is True}
     with db() as c:
-        r = c.execute("SELECT ordem FROM portfolio WHERE id=?", (i,)).fetchone(); exigir(b.get("id") or not r, "já existe um app com esse nome", 409); n = r[0] if r else c.execute("SELECT COALESCE(MAX(ordem),0)+1 FROM portfolio").fetchone()[0]
+        r = c.execute("SELECT ordem, dados FROM portfolio WHERE id=?", (i,)).fetchone(); v = json.loads(r[1]) if r else {}; d |= {k: v[k] for k in ("fonte", "svg", "pagina", "novo", "fora_lista") if k in v}      # o que veio da página do portfólio não se perde na edição
+        exigir(b.get("id") or not r, "já existe um app com esse nome", 409); n = r[0] if r else c.execute("SELECT COALESCE(MAX(ordem),0)+1 FROM portfolio").fetchone()[0]
         c.execute("INSERT OR REPLACE INTO portfolio VALUES(?,?,'{}',?)", (i, json.dumps({"id": i, **d}, ensure_ascii=False), n))
     auditar(u, "portfolio_salvo", i, d["nome"]); return {"id": i}
 def ligar(i, pid):
@@ -38,7 +29,9 @@ def ligar(i, pid):
     with db() as c: r = c.execute("SELECT dados FROM portfolio WHERE id=?", (i,)).fetchone(); c.execute("UPDATE portfolio SET dados=? WHERE id=?", (json.dumps({**json.loads(r[0]), "projeto": pid}, ensure_ascii=False), i))
 def excluir(u, i):
     x = um(i)
-    with db() as c: c.execute("DELETE FROM portfolio WHERE id=?", (i,))
+    with db() as c:
+        c.execute("DELETE FROM portfolio WHERE id=?", (i,))
+        if x.get("fonte"): f = json.loads((c.execute("SELECT v FROM config WHERE k='portfolio_fora'").fetchone() or ["[]"])[0]); c.execute("INSERT OR REPLACE INTO config VALUES('portfolio_fora',?)", (json.dumps(f + [i]),))      # a sincronização não traz de volta
     auditar(u, "portfolio_excluido", i, x["nome"])
 def _bate(url):
     """GET sem seguir redirecionamento e só em endereço público. Qualquer resposta abaixo de 500 conta como no ar."""

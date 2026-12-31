@@ -53,6 +53,16 @@ Use um modo só: dentro do OS ou em domínio próprio. São instalações separa
 
 Vem com 40 apps do grupo, tirados do catálogo "Projetos de apps M3D". Todos aparecem no Marketplace; os que têm endereço abrem direto. O gestor pode conferir quais respondem, registrar os que têm endereço no hub do OS (como rascunho) e incluir todos no portfólio do SHARK. Antes de gravar no SHARK, uma cópia do quadro fica em `shark-antes-*.json`, na pasta de dados. Não use o SHARK no mesmo instante: ele grava o quadro inteiro de uma vez.
 
+### Lista de apps: a página do portfólio manda
+
+A lista vem da página "Projetos de apps M3D", no repositório `portifolio` (troca em `portfolio_fonte`). O Estaleiro confere ao iniciar e a cada 6 horas; em Portfólio, **Sincronizar agora** faz na hora e **Colar a página** aceita o texto ou o HTML dela.
+
+| Vem da página | É só do Estaleiro |
+|---|---|
+| quais apps existem, ordem, nome, área, descrição, endereço, código, ícone e a marca Novo | resumo, plano, materiais, pacote, pendência, protótipo e visibilidade |
+
+Campo editado aqui não é sobrescrito e aparece como diferença. App que sai da página some das listas públicas, sem perder dados. App excluído aqui não volta sozinho. Página com menos da metade dos apps é ignorada. Enquanto o repositório estiver vazio, vale `app/portfolio.json`, tirado da página em 30/12/2026.
+
 ### Links de visitantes, hotsites e PDFs
 
 Só em domínio próprio. Em Portfólio, o gestor cria um link que abre sem login: lista dos projetos públicos com ícone e resumo, hotsite de cada um, protótipo e até três PDFs (manual do usuário, manual técnico e plano de negócios).

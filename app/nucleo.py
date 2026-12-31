@@ -41,7 +41,7 @@ def iniciar():
             with os.fdopen(os.open(arq, os.O_CREAT | os.O_WRONLY | os.O_TRUNC, 0o600), "w") as f: f.write(cod + "\n")
         else: print(f"[estaleiro] CÓDIGO DE ATIVAÇÃO: {cod}  (digite em Ajustes para virar gestor)", flush=True)
 
-PADRAO = {"visita_livre": True, "claude_modelo": "claude-opus-5-6", "claude_modelo_plano": "claude-sonnet-5-6", "claude_url": "https://api.anthropic.com", "claude_versao": "2026-10-21", "claude_esforco": "high", "claude_max": 64000,
+PADRAO = {"portfolio_fonte": "https://github.com/LACibermedicina/portifolio", "visita_livre": True, "claude_modelo": "claude-opus-5-6", "claude_modelo_plano": "claude-sonnet-5-6", "claude_url": "https://api.anthropic.com", "claude_versao": "2026-10-21", "claude_esforco": "high", "claude_max": 64000,
           "ia_plano": "auto", "shark_url": "https://shark.m3d.pro", "shark_usuario": "", "os_url": os.environ.get("ESTALEIRO_OS_URL") or ((HUB_URL + "/console") if HUB_URL else ""), "os_ca": os.environ.get("ESTALEIRO_OS_CA", ""),
           "papel_padrao": "visitante", "custo_plano": 0, "custo_escopo": 0, "custo_pacote": 0, "tentativas": 3, "porta_inicial": 9410, "portas_os": []}
 def conf(k=None):

@@ -40,6 +40,8 @@ jobs:
       - run: pip install --quiet 'cryptography>=42'
       - name: Montar e conferir o pacote
         run: sh empacotar.sh
+      - name: Sincronização com a página do portfólio
+        run: python testes/test_catalogo.py
       - name: Percurso completo com o OS e o SHARK
         run: OS_REPO="$PWD/.os" SHARK_REPO="$PWD/.shark" python testes/test_integracao.py
       - uses: actions/upload-artifact@v4

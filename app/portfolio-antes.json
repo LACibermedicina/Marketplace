@@ -1,15 +1,1017 @@
 {
- "physiolab": {
-  "url": "",
-  "codigo": "https://github.com/LACibermedicina/physiolab",
-  "falta": "Next.js com Prisma e banco próprio: publicar com o docker-compose do projeto e depois informar o endereço. A interface ainda é protótipo.",
-  "descricao": "Fisioterapia: ficha do paciente, evolução diária, teleconsulta e rede profissional Kinexo. A interface ainda é protótipo."
- },
- "show-m3d": {
-  "url": "https://github.com/LACibermedicina/show.m3d.pro",
-  "falta": ""
- },
- "shop-m3d": {
-  "descricao": "Lojas virtuais organizadas por comunidades de interesse, que aproximam clientes e lojistas por indicação."
- }
+"talk-m3d": {
+"na_1a_lista": true,
+"nome": [
+"Talk.M3D"
+],
+"area": [
+"Saúde e clínica"
+],
+"descricao": [
+"Mensageiro clínico em três colunas: conversas, agenda e painel do paciente. Tem teleconsulta, notas, financeiro e auditoria."
+],
+"url": [
+"https://talks.m3d.pro"
+],
+"codigo": [
+"https://github.com/LACibermedicina/talk"
+],
+"falta": [
+""
+]
+},
+"tele-m3d-pro": {
+"na_1a_lista": true,
+"nome": [
+"Tele M3D Pro"
+],
+"area": [
+"Saúde e clínica"
+],
+"descricao": [
+"Telemedicina para médicos, pacientes e administradores: vídeo, prontuário, prescrição e assistente com IA."
+],
+"url": [
+"https://tele.m3d.pro"
+],
+"codigo": [
+"https://github.com/LACibermedicina/tele.M3D.pro"
+],
+"falta": [
+""
+]
+},
+"clinigraph-3d": {
+"na_1a_lista": true,
+"nome": [
+"CliniGraph 3D"
+],
+"area": [
+"Saúde e clínica"
+],
+"descricao": [
+"Gestão de casos clínicos e pesquisa, com linha do tempo do paciente e grafos 3D de hipóteses, condutas e desfechos."
+],
+"url": [
+"https://clinigraph.m3d.pro"
+],
+"codigo": [
+"https://github.com/LACibermedicina/clinigraph"
+],
+"falta": [
+""
+]
+},
+"physiolab": {
+"na_1a_lista": true,
+"nome": [
+"PhysioLab"
+],
+"area": [
+"Saúde e clínica"
+],
+"descricao": [
+"Fisioterapia: ficha do paciente, evolução diária, teleconsulta e rede profissional Kinexo. A interface ainda é protótipo.",
+"Fisioterapia do consultório ao treino em casa: ficha do paciente, treino, diário, jogos terapêuticos e portal clínico em uma ilha 3D."
+],
+"url": [
+"",
+"https://physiolab.m3d.pro"
+],
+"codigo": [
+"https://github.com/LACibermedicina/physiolab",
+"https://github.com/LACibermedicina/physiolab.m3d"
+],
+"falta": [
+"Next.js com Prisma e banco próprio: publicar com o docker-compose do projeto e depois informar o endereço. A interface ainda é protótipo.",
+""
+]
+},
+"tm3d": {
+"na_1a_lista": true,
+"nome": [
+"Tm3d"
+],
+"area": [
+"Saúde e clínica"
+],
+"descricao": [
+"Cofre digital de exames e laudos, cifrado e controlado pelo próprio paciente. Pareia com o Firefox por QR Code."
+],
+"url": [
+""
+],
+"codigo": [
+"https://github.com/LACibermedicina/TM3D"
+],
+"falta": [
+"Servidor Node (server.js) sem package.json e uma extensão de navegador: falta declarar como iniciar."
+]
+},
+"sheng": {
+"na_1a_lista": true,
+"nome": [
+"Sheng"
+],
+"area": [
+"Saúde e clínica"
+],
+"descricao": [
+"Medicina Tradicional Chinesa: atlas 3D de pontos e meridianos, protocolos, agenda e acompanhamento clínico."
+],
+"url": [
+"https://jingluo.m3d.pro"
+],
+"codigo": [
+""
+],
+"falta": [
+""
+]
+},
+"axon": {
+"na_1a_lista": true,
+"nome": [
+"axon"
+],
+"area": [
+"Saúde e clínica"
+],
+"descricao": [
+"Simulador biofísico de neuromodulação com mapa neuroanatômico 3D. É ferramenta de pesquisa e ensino, não dispositivo médico."
+],
+"url": [
+"https://axon.m3d.pro"
+],
+"codigo": [
+"https://github.com/LACibermedicina/axon"
+],
+"falta": [
+""
+]
+},
+"lab-m3d-pro": {
+"na_1a_lista": true,
+"nome": [
+"lab.m3d.pro"
+],
+"area": [
+"Saúde e clínica"
+],
+"descricao": [
+"Rede de soro antiofídico e doenças tropicais: projeto, mapeamento territorial e o painel de gestão ViperM3D."
+],
+"url": [
+"https://lab.m3d.pro"
+],
+"codigo": [
+"https://github.com/LACibermedicina/lab"
+],
+"falta": [
+""
+]
+},
+"shop-telemedicina": {
+"na_1a_lista": true,
+"nome": [
+"Shop Telemedicina"
+],
+"area": [
+"Saúde e clínica"
+],
+"descricao": [
+"Primeira versão de telemedicina e cibermedicina com IA, feita em Python, PHP e SQLite."
+],
+"url": [
+""
+],
+"codigo": [
+"https://github.com/LACibermedicina/shop"
+],
+"falta": [
+"Mistura Python, PHP e SQLite: falta um Dockerfile que inicie os dois."
+]
+},
+"medicos-mais-vagas": {
+"na_1a_lista": true,
+"nome": [
+"Médicos +Vagas"
+],
+"area": [
+"Saúde e clínica"
+],
+"descricao": [
+"Painel do 46º ciclo: compara regiões e municípios e estima a chance de alocação conforme o perfil do candidato."
+],
+"url": [
+""
+],
+"codigo": [
+""
+],
+"falta": [
+""
+]
+},
+"revalida-pratico": {
+"na_1a_lista": true,
+"nome": [
+"Revalida Prático"
+],
+"area": [
+"Formação médica"
+],
+"descricao": [
+"Treino da 2ª fase do Revalida: estações clínicas com checklist PEP por vídeo, nos modos solo, dupla e observadores."
+],
+"url": [
+"https://revalida.m3d.pro"
+],
+"codigo": [
+"https://github.com/LACibermedicina/revalida"
+],
+"falta": [
+""
+]
+},
+"revalida-inep-prep": {
+"na_1a_lista": true,
+"nome": [
+"Revalida INEP Prep"
+],
+"area": [
+"Formação médica"
+],
+"descricao": [
+"Versão para celular, com sessões de 10 minutos, estações inéditas criadas por IA e avaliação automática."
+],
+"url": [
+""
+],
+"codigo": [
+"https://github.com/LACibermedicina/revalida.m3d"
+],
+"falta": [
+"Backend e app de celular separados: falta publicar o backend e juntar a tela."
+]
+},
+"pratica-m3d": {
+"na_1a_lista": true,
+"nome": [
+"pratica.m3d"
+],
+"area": [
+"Formação médica"
+],
+"descricao": [
+"Revisões e estações do Revalida em uma área de trabalho com agenda, grafo de temas, comunidade e assistente 3D."
+],
+"url": [
+"https://pratica.m3d.pro"
+],
+"codigo": [
+""
+],
+"falta": [
+""
+]
+},
+"qxmind": {
+"na_1a_lista": true,
+"nome": [
+"QXMind"
+],
+"area": [
+"Formação médica"
+],
+"descricao": [
+"Educação cirúrgica em vídeo, com selo de autenticidade, eventos ao vivo, mapa de complicações e simulador."
+],
+"url": [
+"https://qxmind.m3d.pro"
+],
+"codigo": [
+"https://github.com/LACibermedicina/qxmind"
+],
+"falta": [
+""
+]
+},
+"m3d-stamp": {
+"na_1a_lista": true,
+"nome": [
+"M3D Stamp"
+],
+"area": [
+"Formação médica"
+],
+"descricao": [
+"Emite e verifica selos de autenticidade em vídeo, com marca invisível, selo visível e manifesto assinado."
+],
+"url": [
+""
+],
+"codigo": [
+"https://github.com/LACibermedicina/stamp.m3d"
+],
+"falta": [
+"Servidor Python (vsi_server.py): falta um Dockerfile com esse início."
+]
+},
+"tubem3d": {
+"na_1a_lista": true,
+"nome": [
+"tubeM3D"
+],
+"area": [
+"Formação médica"
+],
+"descricao": [
+"Vídeo clínico que se lê: busca dentro da transcrição, comentários por minuto e respostas da IA com o trecho de origem."
+],
+"url": [
+""
+],
+"codigo": [
+""
+],
+"falta": [
+"Código privado, não analisado."
+]
+},
+"walk-n-talk": {
+"na_1a_lista": true,
+"nome": [
+"Walk n' Talk"
+],
+"area": [
+"Aprendizagem"
+],
+"descricao": [
+"Curso de inglês, espanhol, italiano, alemão, mandarim e guarani pelo método PNHAL, com professores 3D."
+],
+"url": [
+"https://walkntalk.m3d.pro"
+],
+"codigo": [
+"https://github.com/LACibermedicina/walkntalk"
+],
+"falta": [
+""
+]
+},
+"learnpack": {
+"na_1a_lista": true,
+"nome": [
+"LearnPack"
+],
+"area": [
+"Aprendizagem"
+],
+"descricao": [
+"Trilhas de estudo criadas por IA a partir de textos, PDFs ou vídeos, com cartões e modo offline. Evolução do Estudo Claro."
+],
+"url": [
+""
+],
+"codigo": [
+"https://github.com/LACibermedicina/learnpack"
+],
+"falta": [
+"App em PHP: falta um Dockerfile com PHP."
+]
+},
+"jah": {
+"na_1a_lista": true,
+"nome": [
+"JAH"
+],
+"area": [
+"Aprendizagem"
+],
+"descricao": [
+"Triagem de altas habilidades para crianças de cerca de 9 anos, em missões de jogo e relatório. Não faz diagnóstico."
+],
+"url": [
+"https://jah.m3d.pro"
+],
+"codigo": [
+"https://github.com/LACibermedicina/jah"
+],
+"falta": [
+""
+]
+},
+"somnia": {
+"na_1a_lista": true,
+"nome": [
+"Somnia"
+],
+"area": [
+"Aprendizagem"
+],
+"descricao": [
+"Mitos e lendas de Santos em quadrinhos, cartas de RPG, flashcards, jogos e um museu 3D."
+],
+"url": [
+"https://somnia.m3d.pro"
+],
+"codigo": [
+"https://github.com/LACibermedicina/somnia"
+],
+"falta": [
+""
+]
+},
+"ph7": {
+"na_1a_lista": true,
+"nome": [
+"ph7"
+],
+"area": [
+"Aprendizagem"
+],
+"descricao": [
+"Área de trabalho no navegador da coleção Aprendendo a Aprender, com gerenciador de arquivos e terminal."
+],
+"url": [
+"https://ph7.m3d.pro"
+],
+"codigo": [
+""
+],
+"falta": [
+""
+]
+},
+"harmonia": {
+"na_1a_lista": true,
+"nome": [
+"harmonIA"
+],
+"area": [
+"Música e mídia"
+],
+"descricao": [
+"Transforma áudio, foto de partitura ou cifra em partitura de piano editável. Exporta MIDI, PDF, WAV e MP3."
+],
+"url": [
+"https://harmonia.m3d.pro"
+],
+"codigo": [
+"https://github.com/LACibermedicina/harmonia"
+],
+"falta": [
+""
+]
+},
+"melodia-orquestra": {
+"na_1a_lista": true,
+"nome": [
+"MelodIA Orquestra"
+],
+"area": [
+"Música e mídia"
+],
+"descricao": [
+"Cria e orquestra canções a partir de letra, ideia ou áudio, com voz cantada e partitura para baixar."
+],
+"url": [
+"https://melodia.m3d.pro"
+],
+"codigo": [
+"https://github.com/LACibermedicina/melodIA"
+],
+"falta": [
+""
+]
+},
+"tocata": {
+"na_1a_lista": true,
+"nome": [
+"Tocata"
+],
+"area": [
+"Música e mídia"
+],
+"descricao": [
+"Converte o PDF de uma partitura em playlist e estação de prática: as notas caem e o microfone confere afinação e tempo."
+],
+"url": [
+"https://tocata.m3d.pro"
+],
+"codigo": [
+"https://github.com/LACibermedicina/tocata"
+],
+"falta": [
+""
+]
+},
+"audio2score": {
+"na_1a_lista": true,
+"nome": [
+"audio2score"
+],
+"area": [
+"Música e mídia"
+],
+"descricao": [
+"Demonstração do motor que transcreve uma gravação em partitura, também usado pela MelodIA."
+],
+"url": [
+""
+],
+"codigo": [
+""
+],
+"falta": [
+""
+]
+},
+"radia-m3d": {
+"na_1a_lista": true,
+"nome": [
+"radIA.M3D"
+],
+"area": [
+"Música e mídia"
+],
+"descricao": [
+"Rádio online com apresentadores de IA em estúdio 3D. No perfil dAIly, uma banca de analistas avalia o seu tema."
+],
+"url": [
+"https://radia.m3d.pro"
+],
+"codigo": [
+"https://github.com/LACibermedicina/radia"
+],
+"falta": [
+""
+]
+},
+"show-m3d": {
+"na_1a_lista": true,
+"nome": [
+"show.m3d"
+],
+"area": [
+"Música e mídia"
+],
+"descricao": [
+"Serviço que recebe um áudio e gera videoclipe com a letra sincronizada."
+],
+"url": [
+"https://github.com/LACibermedicina/show.m3d.pro",
+""
+],
+"codigo": [
+"https://github.com/LACibermedicina/show.m3d.pro"
+],
+"falta": [
+"",
+"Tem só o serviço em código: falta uma página para o público."
+]
+},
+"album-de-fotos": {
+"na_1a_lista": true,
+"nome": [
+"Álbum de Fotos"
+],
+"area": [
+"Música e mídia"
+],
+"descricao": [
+"Organiza por data as fotos e vídeos do seu computador, inclusive a biblioteca do Fotos no Mac, e abre no celular."
+],
+"url": [
+"https://album.m3d.pro"
+],
+"codigo": [
+"https://github.com/LACibermedicina/album_fotos"
+],
+"falta": [
+""
+]
+},
+"appet": {
+"na_1a_lista": true,
+"nome": [
+"APPET"
+],
+"area": [
+"Negócios e comunidade"
+],
+"descricao": [
+"O sistema do seu pet: brechó, consulta com IA, PetMatch e comunidade. Os pagamentos ainda são simulados."
+],
+"url": [
+"https://appet.m3d.pro"
+],
+"codigo": [
+"https://github.com/LACibermedicina/appet"
+],
+"falta": [
+""
+]
+},
+"gusto": {
+"na_1a_lista": true,
+"nome": [
+"Gusto"
+],
+"area": [
+"Negócios e comunidade"
+],
+"descricao": [
+"Troca de receitas, pedidos de preparo, aluguel de espaços e entrega rastreada por código."
+],
+"url": [
+"https://gusto.m3d.pro"
+],
+"codigo": [
+"https://github.com/LACibermedicina/gusto"
+],
+"falta": [
+""
+]
+},
+"shark": {
+"na_1a_lista": true,
+"nome": [
+"SHARK"
+],
+"area": [
+"Negócios e comunidade"
+],
+"descricao": [
+"Lê o link ou a descrição do seu projeto e entrega estudo de mercado, plano de ação e pitch em PDF."
+],
+"url": [
+"https://shark.m3d.pro"
+],
+"codigo": [
+"https://github.com/LACibermedicina/shark"
+],
+"falta": [
+""
+]
+},
+"in3": {
+"na_1a_lista": true,
+"nome": [
+"IN³"
+],
+"area": [
+"Negócios e comunidade"
+],
+"descricao": [
+"Incubadora em forma de floresta 3D: cada projeto é uma árvore que mostra o estágio e o avanço real."
+],
+"url": [
+""
+],
+"codigo": [
+"https://github.com/LACibermedicina/in3"
+],
+"falta": [
+"Next.js: a compilação falhou no teste, na página inicial. Falta corrigir e definir SESSION_SECRET."
+]
+},
+"shop-m3d": {
+"na_1a_lista": true,
+"nome": [
+"SHOP.M3D"
+],
+"area": [
+"Negócios e comunidade"
+],
+"descricao": [
+"Lojas virtuais organizadas por comunidades de interesse, que aproximam clientes e lojistas por indicação.",
+"Bairro virtual de lojas organizado por comunidades de interesse, que aproxima clientes e lojistas por indicação. Entrada por convite, com demonstração aberta."
+],
+"url": [
+"https://shop.m3d.pro"
+],
+"codigo": [
+"https://github.com/LACibermedicina/catalogo"
+],
+"falta": [
+""
+]
+},
+"contos-e-contas": {
+"na_1a_lista": true,
+"nome": [
+"Contos & Contas"
+],
+"area": [
+"Negócios e comunidade"
+],
+"descricao": [
+"Imposto de renda 2026: lê documentos com OCR, classifica, valida e exporta para o programa da Receita."
+],
+"url": [
+""
+],
+"codigo": [
+"https://github.com/LACibermedicina/M3D-contoscontas"
+],
+"falta": [
+"Node com banco de dados externo: falta definir o banco no servidor."
+]
+},
+"testforge-ai": {
+"na_1a_lista": true,
+"nome": [
+"TestForge AI"
+],
+"area": [
+"Negócios e comunidade"
+],
+"descricao": [
+"Planeja testes de software a partir de texto livre, com painel estatístico e quadro kanban."
+],
+"url": [
+""
+],
+"codigo": [
+"https://github.com/LACibermedicina/forge"
+],
+"falta": [
+"App em PHP com banco: falta um Dockerfile com PHP."
+]
+},
+"os-m3d": {
+"na_1a_lista": true,
+"nome": [
+"OS.m3d"
+],
+"area": [
+"Engenharia e sistemas"
+],
+"descricao": [
+"Central dos apps: painel do usuário, loja em subdomínios, carteira única de créditos TM3D e boot remoto."
+],
+"url": [
+"https://os.m3d.pro"
+],
+"codigo": [
+"https://github.com/LACibermedicina/os.m3d"
+],
+"falta": [
+""
+]
+},
+"blinknbrick": {
+"na_1a_lista": true,
+"nome": [
+"blinknbrick"
+],
+"area": [
+"Engenharia e sistemas"
+],
+"descricao": [
+"Projeto de peças de montar no padrão de 8 mm: editor 3D, desenho técnico, arquivo STL e manual em PDF."
+],
+"url": [
+"https://blinknbrick.m3d.pro"
+],
+"codigo": [
+"https://github.com/LACibermedicina/blinknbrick"
+],
+"falta": [
+""
+]
+},
+"wi-fi-space-mapper": {
+"na_1a_lista": true,
+"nome": [
+"Wi-Fi Space Mapper"
+],
+"area": [
+"Engenharia e sistemas"
+],
+"descricao": [
+"Mapeia ambientes em 3D pelo sinal de Wi-Fi, com réguas de medida e exportação para planilha, PDF e modelos 3D."
+],
+"url": [
+""
+],
+"codigo": [
+"https://github.com/LACibermedicina/WifiSpaceMapper"
+],
+"falta": [
+"Usa a placa Wi-Fi do computador: funciona instalado na máquina, não em servidor."
+]
+},
+"dronedrop": {
+"na_1a_lista": true,
+"nome": [
+"droneDrop"
+],
+"area": [
+"Engenharia e sistemas"
+],
+"descricao": [
+"Gestão do espaço aéreo urbano: malha de drones, pontos de recarga e rastreio de pacotes, com piloto de emergência."
+],
+"url": [
+""
+],
+"codigo": [
+"https://github.com/M3d-pro/dronedrop"
+],
+"falta": [
+"Node com SQLite: a instalação das dependências falhou no teste. Falta corrigir o package-lock.json."
+]
+},
+"imposicao-de-cadernos": {
+"na_1a_lista": true,
+"nome": [
+"Imposição de cadernos"
+],
+"area": [
+"Engenharia e sistemas"
+],
+"descricao": [
+"Monta as folhas de um livro para impressão e costura, com o mapa de frente e verso de cada caderno."
+],
+"url": [
+""
+],
+"codigo": [
+""
+],
+"falta": [
+""
+]
+},
+"ritmos-do-mundo": {
+"na_1a_lista": false,
+"nome": [
+"Ritmos do Mundo"
+],
+"area": [
+"Música e mídia"
+],
+"descricao": [
+"Mapa-múndi em voxel com 36 estilos musicais: ouça o ritmo, aprenda os passos e veja como cada camada se encaixa."
+],
+"url": [
+"https://dance.m3d.pro"
+],
+"codigo": [
+"https://github.com/LACibermedicina/dance"
+],
+"falta": [
+""
+]
+},
+"apprende": {
+"na_1a_lista": false,
+"nome": [
+"Apprende"
+],
+"area": [
+"Aprendizagem"
+],
+"descricao": [
+"Mentorias, aulas ao vivo e trilhas de tecnologia em um mundo de blocos. Protótipo: login, pagamentos e aulas são simulados."
+],
+"url": [
+"https://apprende.m3d.pro"
+],
+"codigo": [
+"https://github.com/LACibermedicina/Apprende"
+],
+"falta": [
+""
+]
+},
+"barbapp": {
+"na_1a_lista": false,
+"nome": [
+"Barbapp"
+],
+"area": [
+"Negócios e comunidade"
+],
+"descricao": [
+"App de barbearia: agenda com horários livres, teste de corte em 3D e painel de administração."
+],
+"url": [
+"https://barbapp.m3d.pro"
+],
+"codigo": [
+"https://github.com/LACibermedicina/Barbapp"
+],
+"falta": [
+""
+]
+},
+"porteira-aberta": {
+"na_1a_lista": false,
+"nome": [
+"Porteira Aberta"
+],
+"area": [
+"Negócios e comunidade"
+],
+"descricao": [
+"Agenda, mapa e gestão de eventos rurais em todos os municípios do Brasil: feiras, rodeios e vaquejadas."
+],
+"url": [
+"https://porteira.m3d.pro"
+],
+"codigo": [
+"https://github.com/LACibermedicina/Porteira"
+],
+"falta": [
+""
+]
+},
+"promato": {
+"na_1a_lista": false,
+"nome": [
+"proMato"
+],
+"area": [
+"Negócios e comunidade"
+],
+"descricao": [
+"Viagens porta a porta até o Rio Araguaia: transporte, experiências, refeições e voucher que abre sem sinal. Demonstração com preços e parceiros de exemplo."
+],
+"url": [
+"https://promato.m3d.pro"
+],
+"codigo": [
+"https://github.com/LACibermedicina/promato"
+],
+"falta": [
+""
+]
+},
+"colab-m3d": {
+"na_1a_lista": false,
+"nome": [
+"colab.m3d"
+],
+"area": [
+"Saúde e clínica"
+],
+"descricao": [
+"Envio e custódia de amostras laboratoriais e documentos, em 5 idiomas, com demonstração sem conta."
+],
+"url": [
+"https://colab.m3d.pro"
+],
+"codigo": [
+"https://github.com/LACibermedicina/colab"
+],
+"falta": [
+""
+]
+},
+"psi-talk": {
+"na_1a_lista": false,
+"nome": [
+"psi.talk"
+],
+"area": [
+"Saúde e clínica"
+],
+"descricao": [
+"Apoio ao cuidado em saúde mental: relato por voz ou texto, prontuário, escalas, plano de segurança e agenda."
+],
+"url": [
+"https://psi.talk.m3d.pro"
+],
+"codigo": [
+"https://github.com/LACibermedicina/psi.talk"
+],
+"falta": [
+""
+]
+},
+"contorno": {
+"na_1a_lista": false,
+"nome": [
+"Contorno"
+],
+"area": [
+"Saúde e clínica"
+],
+"descricao": [
+"Visualizador de exames de imagem que marca estruturas e achados em três planos e em 3D, para revisão. Prévia com dados sintéticos."
+],
+"url": [
+""
+],
+"codigo": [
+""
+],
+"falta": [
+"Ainda sem repositório nem endereço público: a prévia usa um exame sintético."
+]
+}
 }

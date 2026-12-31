@@ -859,8 +859,8 @@
   },
   "roadmap": {
    "hoje": "Serviço em código, ainda sem página para o público.",
-   "proximo": "Concluir o estudo de custos e publicar uma demonstração.",
-   "depois": "Receber músicas direto da MelodIA."
+   "proximo": "Publicar uma página para testar o serviço.",
+   "depois": "Receber músicas direto da MelodIA e unir forças com o clip.m3d."
   }
  },
  "album-de-fotos": {
@@ -1533,6 +1533,102 @@
    "hoje": "Prévia clicável com exame sintético; não serve para diagnóstico.",
    "proximo": "Testar com exames públicos e medir o acerto.",
    "depois": "Parceria com serviço de radiologia e caminho regulatório."
+  }
+ },
+ "clip-m3d": {
+  "objetivo": "Criar um clipe de vídeo a partir de um som, uma imagem ou um texto, para divertir ou ensinar.",
+  "publico": "Músicos, professores e criadores de conteúdo.",
+  "passos": [
+   {
+    "titulo": "Traga a ideia",
+    "texto": "Um som, uma imagem ou um texto."
+   },
+   {
+    "titulo": "Escolha o uso",
+    "texto": "Entretenimento ou aula."
+   },
+   {
+    "titulo": "Veja a prévia",
+    "texto": "Ajuste antes de gerar o vídeo final."
+   },
+   {
+    "titulo": "Baixe",
+    "texto": "O clipe fica pronto para publicar."
+   }
+  ],
+  "negocio": {
+   "receita": "Cobrança por clipe gerado.",
+   "custos": "Geração de vídeo, o maior custo, e armazenamento.",
+   "validar": "Se o preço que o usuário aceita cobre o custo de cada clipe."
+  },
+  "roadmap": {
+   "hoje": "Em estudo de viabilidade e custos, ainda sem app.",
+   "proximo": "Decidir pelo estudo e montar uma primeira demonstração.",
+   "depois": "Receber músicas da MelodIA e aulas do LearnPack."
+  }
+ },
+ "m3d-pro": {
+  "objetivo": "Apresentar o laboratório M3D: o que pesquisa, como trabalha e como começar um projeto.",
+  "publico": "Instituições, profissionais de saúde, educadores e parceiros.",
+  "passos": [
+   {
+    "titulo": "Conheça as frentes",
+    "texto": "Seis áreas de saúde, tecnologia e educação."
+   },
+   {
+    "titulo": "Veja o caminho",
+    "texto": "Do sensor à decisão, numa animação."
+   },
+   {
+    "titulo": "Entenda o método",
+    "texto": "Quatro fases, da escuta à entrega."
+   },
+   {
+    "titulo": "Conte o desafio",
+    "texto": "O formulário abre a conversa."
+   }
+  ],
+  "negocio": {
+   "receita": "Projetos de pesquisa e desenvolvimento contratados pelo site.",
+   "custos": "Manter o site e o tempo da equipe para responder.",
+   "validar": "Quantos contatos viram projeto."
+  },
+  "roadmap": {
+   "hoje": "No ar, em vários idiomas e com modo calmo.",
+   "proximo": "Mostrar os apps do portfólio dentro do site.",
+   "depois": "Casos reais publicados com autorização dos parceiros."
+  }
+ },
+ "estaleiro": {
+  "objetivo": "Levar uma ideia até um app publicado, sem perder o plano de negócios no caminho.",
+  "publico": "Quem tem uma ideia de app e as equipes do grupo M3D.",
+  "passos": [
+   {
+    "titulo": "Conte a ideia",
+    "texto": "Texto, documentos ou links."
+   },
+   {
+    "titulo": "Aprove o plano",
+    "texto": "O SHARK ou a IA elabora; você decide."
+   },
+   {
+    "titulo": "Gere o app",
+    "texto": "O Claude escreve e a conferência testa."
+   },
+   {
+    "titulo": "Publique",
+    "texto": "O pacote vai para a loja do OS.m3d."
+   }
+  ],
+  "negocio": {
+   "receita": "Assinatura para criar apps e parte da receita da loja.",
+   "custos": "IA por app gerado, servidor e revisão humana.",
+   "validar": "Se um app criado aqui ganha usuários de verdade."
+  },
+  "roadmap": {
+   "hoje": "No ar, com portfólio aberto a visitantes.",
+   "proximo": "Primeiros apps completos feitos do início ao fim.",
+   "depois": "Abrir a criação para outras equipes."
   }
  }
 }
