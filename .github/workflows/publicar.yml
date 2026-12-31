@@ -1,11 +1,15 @@
 # Testa e publica o Estaleiro na VPS a cada push na main (ou Actions > "Publicar na VPS" > Run workflow).
 # Segredo OBRIGATÓRIO (Settings > Secrets and variables > Actions): VPS_SSH_KEY, a mesma chave dos outros apps m3d.pro.
-# Variáveis opcionais: VPS_HOST, VPS_USER, VPS_PORT, DOMINIO, EMAIL_CERT
+# Variáveis opcionais: VPS_HOST, VPS_USER, VPS_PORT, EMAIL_CERT. O domínio é fixo: numa chamada, as variáveis são as do outro repositório.
 name: Publicar na VPS
 on:
   push:
     branches: [main]
   workflow_dispatch:
+  # Outro repositório da mesma conta pode publicar com a chave que já tem (ex.: APPET).
+  workflow_call:
+    secrets:
+      VPS_SSH_KEY: { required: true }
 permissions:
   contents: read
 concurrency:
@@ -15,7 +19,7 @@ env:
   VPS: ${{ vars.VPS_HOST || '159.223.22.82' }}
   USUARIO: ${{ vars.VPS_USER || 'root' }}
   PORTA_SSH: ${{ vars.VPS_PORT || '22' }}
-  DOMINIO: ${{ vars.DOMINIO || 'marketplace.m3d.pro' }}
+  DOMINIO: marketplace.m3d.pro
   EMAIL_CERT: ${{ vars.EMAIL_CERT || '' }}
   PASTA: /opt/estaleiro/repo
 jobs:
@@ -24,6 +28,7 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v5
+        with: { repository: LACibermedicina/Marketplace, ref: "${{ github.repository == 'LACibermedicina/Marketplace' && github.sha || 'main' }}" }
       - uses: actions/checkout@v5
         with: { repository: LACibermedicina/os.m3d, path: .os }
       - uses: actions/checkout@v5
@@ -45,6 +50,7 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v5
+        with: { repository: LACibermedicina/Marketplace, ref: "${{ github.repository == 'LACibermedicina/Marketplace' && github.sha || 'main' }}" }
       - name: Preparar SSH
         env:
           KEY: ${{ secrets.VPS_SSH_KEY }}
@@ -60,6 +66,7 @@ jobs:
         run: |
           $SSH "$SUDO mkdir -p '$PASTA' && $SUDO chown \$(whoami) '$PASTA' && (command -v rsync >/dev/null || ($SUDO apt-get update -qq && $SUDO apt-get install -y -qq rsync))"
           rsync -az --delete -e "ssh -i $HOME/.ssh/vps -p $PORTA_SSH" app deploy m3dapp.json README.md LICENSE-pdfjs.txt "$USUARIO@$VPS:$PASTA/"
+          $SSH "if [ -d '$PASTA/.git' ]; then $SUDO git -c safe.directory='$PASTA' -C '$PASTA' fetch -q origin main && $SUDO git -c safe.directory='$PASTA' -C '$PASTA' reset -q --hard origin/main; fi" || true      # mantém o git pull manual funcionando
       - name: Instalar ou atualizar
         run: |
           EXTRA=""; [ -n "$EMAIL_CERT" ] && EXTRA="--email '$EMAIL_CERT'"

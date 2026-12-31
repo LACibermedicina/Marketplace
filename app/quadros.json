@@ -1404,20 +1404,20 @@
   "roadmap": {
    "hoje": "No ar, com agenda, mapa e contas. Ainda sem pagamento.",
    "proximo": "Aviso de privacidade, e-mail e primeiros organizadores.",
-   "depois": "Venda de ingressos e hospedagem, com o AraguaiaGo."
+   "depois": "Venda de ingressos e hospedagem, com o proMato."
   }
  },
- "araguaiago": {
+ "promato": {
   "objetivo": "Montar a viagem ao Araguaia inteira num só lugar, da porta de casa até a voadeira.",
-  "publico": "Pescadores, famílias e grupos que viajam ao rio.",
+  "publico": "Famílias, casais, pescadores e grupos que viajam ao rio.",
   "passos": [
    {
-    "titulo": "Conte a viagem",
-    "texto": "Descreva como imagina ou responda poucas perguntas."
+    "titulo": "Diga quem vai",
+    "texto": "Sozinho, a dois, em família ou com amigos."
    },
    {
     "titulo": "Compare",
-    "texto": "Van, 4x4, avião ou barco, com pacotes prontos."
+    "texto": "Roteiros prontos, com transporte em até três trechos."
    },
    {
     "titulo": "Monte os dias",
@@ -1434,9 +1434,9 @@
    "validar": "Se três operadores locais aceitam vender pelo app."
   },
   "roadmap": {
-   "hoje": "Protótipo navegável, com reservas e Pix simulados.",
-   "proximo": "Publicar e fechar os primeiros operadores.",
-   "depois": "Pagamentos reais e eventos do Porteira Aberta no roteiro."
+   "hoje": "No ar como demonstração: preços e parceiros são exemplos e o pagamento é simulado.",
+   "proximo": "Fechar os primeiros parceiros e trocar os exemplos por ofertas reais.",
+   "depois": "Reserva de lugares, pagamento real e eventos do Porteira Aberta no roteiro."
   }
  },
  "colab-m3d": {
@@ -1498,7 +1498,7 @@
    "validar": "Se o médico economiza tempo sem perder qualidade no registro."
   },
   "roadmap": {
-   "hoje": "Código pronto, com demonstração de casos fictícios.",
+   "hoje": "No ar, com acesso só para médicos autorizados.",
    "proximo": "Revisão dos textos e do fluxo de urgência por médico responsável.",
    "depois": "Uso acompanhado com poucos profissionais."
   }

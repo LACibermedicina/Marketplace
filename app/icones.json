@@ -43,8 +43,8 @@
 "apprende": "<path class=w d='M24 4 42 14 24 24 6 14z'/><path class=y d='M6 18l16 9v17L6 35z'/><path class=w opacity=.75 d='M42 18l-16 9v17l16-9z'/>",
 "barbapp": "<rect class=w x=16 y=10 width=16 height=28 rx=2 /><path class=y d='M16 18l16-8v7l-16 8zM16 32l16-8v7l-16 8z'/><rect class=y x=13 y=4 width=22 height=6 rx=3 /><rect class=y x=13 y=38 width=22 height=6 rx=3 />",
 "porteira-aberta": "<path class=L d='M8 6v38M40 6v38M8 14h32M8 24h32M8 34h32M8 34l32-20'/><circle class=y cx=40 cy=7 r=5 /><circle class=y cx=8 cy=7 r=5 />",
-"araguaiago": "<circle class=y cx=35 cy=12 r=7 /><path class=w d='M4 24h38l-6 11H11z'/><path class=l d='M14 24l5-9h8l3 9M3 42q5-5 10 0t10 0 10 0 10 0'/>",
 "colab-m3d": "<path class=w d='M15 4h18v5h-3v26a6 6 0 0 1-12 0V9h-3z'/><path class=y d='M20 22h8v13a4 4 0 0 1-8 0z'/><path class=l d='M4 30h7M4 38h9M37 30h7M35 38h9'/>",
 "psi-talk": "<path class=w d='M6 6h36v26H24l-10 10V32H6z'/><path class=y d='M24 27l-8-8a5 5 0 0 1 8-6 5 5 0 0 1 8 6z'/>",
-"contorno": "<rect class=w x=5 y=5 width=38 height=38 rx=5 /><path class=c d='M24 11c9 0 13 6 11 14s-6 12-12 11-11-6-10-14 4-11 11-11z'/><path fill='none' stroke='#ffd23f' stroke-width=3.500 stroke-dasharray='5 3' d='M24 17c5 0 7 3 6 8s-4 6-7 5-5-3-5-7 2-6 6-6z'/>"
+"contorno": "<rect class=w x=5 y=5 width=38 height=38 rx=5 /><path class=c d='M24 11c9 0 13 6 11 14s-6 12-12 11-11-6-10-14 4-11 11-11z'/><path fill='none' stroke='#ffd23f' stroke-width=3.500 stroke-dasharray='5 3' d='M24 17c5 0 7 3 6 8s-4 6-7 5-5-3-5-7 2-6 6-6z'/>",
+"promato": "<circle class=y cx=35 cy=12 r=7 /><path class=w d='M4 24h38l-6 11H11z'/><path class=l d='M14 24l5-9h8l3 9M3 42q5-5 10 0t10 0 10 0 10 0'/>"
 }
