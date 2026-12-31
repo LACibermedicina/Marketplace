@@ -57,6 +57,8 @@ Vem com 40 apps do grupo, tirados do catálogo "Projetos de apps M3D". Todos apa
 
 Só em domínio próprio. Em Portfólio, o gestor cria um link que abre sem login: lista dos projetos públicos com ícone e resumo, hotsite de cada um, protótipo e até três PDFs (manual do usuário, manual técnico e plano de negócios).
 
+Tocar num projeto da lista abre o **quadro de resumo**: objetivo, como funciona em 4 passos, plano de negócios em poucas linhas e roadmap. Os quadros dos apps do grupo vêm prontos em `app/quadros.json`; o gestor edita em Material. O endereço `/visitante#tocata` já abre no quadro.
+
 1. **Preparar material**: marque os projetos. A IA escreve hotsite e manuais a partir do cadastro, do README público e do site (o site só é lido com o SHARK ligado), e elabora o plano de quem não tem.
 2. **Revisar** em Material: edite os textos, gere de novo ou envie o seu próprio PDF, que substitui o gerado e fica público na hora.
 3. **Aprovar material**. Sem aprovação, o hotsite mostra só o cadastro e nenhum PDF gerado sai.

@@ -1,0 +1,1538 @@
+{
+ "talk-m3d": {
+  "objetivo": "Reunir conversa, agenda e ficha do paciente numa só tela, para a equipe atender sem trocar de sistema.",
+  "publico": "Clínicas e profissionais de saúde que atendem por mensagem e vídeo.",
+  "passos": [
+   {
+    "titulo": "Converse",
+    "texto": "A equipe e o paciente trocam mensagens na coluna da esquerda."
+   },
+   {
+    "titulo": "Agende",
+    "texto": "Arraste a consulta para o dia e a hora certos."
+   },
+   {
+    "titulo": "Atenda",
+    "texto": "Abra a teleconsulta e registre notas e documentos no painel do paciente."
+   },
+   {
+    "titulo": "Acompanhe",
+    "texto": "Financeiro e auditoria mostram o que foi feito e por quem."
+   }
+  ],
+  "negocio": {
+   "receita": "Assinatura mensal por profissional, com plano para clínicas.",
+   "custos": "Servidor, minutos de vídeo, SMS e uso de IA.",
+   "validar": "Se uma clínica pequena troca o WhatsApp por ele durante um mês inteiro."
+  },
+  "roadmap": {
+   "hoje": "No ar, com conversa, agenda, vídeo, financeiro e auditoria.",
+   "proximo": "Piloto com uma clínica e ajuste do que ela mais usa.",
+   "depois": "Integração com os outros apps de saúde do grupo e plano por equipe."
+  }
+ },
+ "tele-m3d-pro": {
+  "objetivo": "Levar a consulta inteira para o digital: vídeo, prontuário, prescrição e apoio de IA no mesmo lugar.",
+  "publico": "Médicos, pacientes e administradores de serviços de telemedicina.",
+  "passos": [
+   {
+    "titulo": "Entre",
+    "texto": "Cada perfil, médico, paciente ou administrador, vê só a sua área."
+   },
+   {
+    "titulo": "Consulte",
+    "texto": "A videochamada abre com ferramentas de colaboração ao lado."
+   },
+   {
+    "titulo": "Registre",
+    "texto": "Prontuário e prescrição ficam ligados à consulta."
+   },
+   {
+    "titulo": "Revise",
+    "texto": "A IA sugere e organiza; a decisão é do médico."
+   }
+  ],
+  "negocio": {
+   "receita": "Assinatura por médico e licença para clínicas e serviços.",
+   "custos": "Vídeo por minuto, servidor, IA e adequação regulatória.",
+   "validar": "Quantas consultas completas um médico faz por semana sem ajuda."
+  },
+  "roadmap": {
+   "hoje": "No ar, com vídeo em tempo real e áreas por perfil.",
+   "proximo": "Revisão clínica e regulatória antes de ampliar o uso.",
+   "depois": "Integração com laboratório, farmácia e o cofre Tm3d."
+  }
+ },
+ "clinigraph-3d": {
+  "objetivo": "Mostrar o raciocínio de um caso clínico como um mapa 3D, do sintoma ao desfecho.",
+  "publico": "Médicos, grupos de pesquisa e professores que discutem casos.",
+  "passos": [
+   {
+    "titulo": "Registre o caso",
+    "texto": "Os eventos entram na linha do tempo do paciente."
+   },
+   {
+    "titulo": "Veja o grafo",
+    "texto": "Hipóteses, condutas e desfechos aparecem ligados em 3D."
+   },
+   {
+    "titulo": "Busque evidência",
+    "texto": "A pesquisa bibliográfica fica dentro do caso."
+   },
+   {
+    "titulo": "Discuta",
+    "texto": "O grupo conversa por vídeo sobre o mesmo mapa."
+   }
+  ],
+  "negocio": {
+   "receita": "Licença para hospitais-escola e grupos de pesquisa; plano individual.",
+   "custos": "Servidor, IA, vídeo e revisão por especialistas.",
+   "validar": "Se um grupo de pesquisa adota o mapa nas reuniões de caso."
+  },
+  "roadmap": {
+   "hoje": "No ar, com casos, grafos, literatura e grupo por vídeo.",
+   "proximo": "Uso acompanhado em um grupo de pesquisa.",
+   "depois": "Biblioteca de casos para ensino e avaliação regulatória."
+  }
+ },
+ "physiolab": {
+  "objetivo": "Acompanhar o paciente de fisioterapia do consultório ao treino em casa, com dados e motivação.",
+  "publico": "Fisioterapeutas, clínicas, academias e seus pacientes.",
+  "passos": [
+   {
+    "titulo": "Avalie",
+    "texto": "O profissional preenche a ficha e o grafo de evidências."
+   },
+   {
+    "titulo": "Prescreva",
+    "texto": "Treino por objetivo, condição e aparelho disponível."
+   },
+   {
+    "titulo": "Pratique",
+    "texto": "O paciente treina, joga e escreve o diário na Ilha 3D."
+   },
+   {
+    "titulo": "Evolua",
+    "texto": "Os dados voltam para o profissional ajustar o plano."
+   }
+  ],
+  "negocio": {
+   "receita": "Assinatura por profissional e plano para clínicas e academias.",
+   "custos": "Servidor, vídeo, IA e curadoria dos exercícios.",
+   "validar": "Se o paciente registra o treino por quatro semanas seguidas."
+  },
+  "roadmap": {
+   "hoje": "No ar em 5 idiomas, com ilha, treino, diário, jogos e portal clínico.",
+   "proximo": "Piloto com fisioterapeutas e pacientes reais.",
+   "depois": "Rede profissional e novos jogos terapêuticos por especialidade."
+  }
+ },
+ "tm3d": {
+  "objetivo": "Dar ao paciente a chave dos próprios exames: ele decide quem vê, o quê e por quanto tempo.",
+  "publico": "Pacientes que guardam exames e profissionais que precisam vê-los.",
+  "passos": [
+   {
+    "titulo": "Guarde",
+    "texto": "O arquivo é cifrado no seu navegador antes de sair dele."
+   },
+   {
+    "titulo": "Pareie",
+    "texto": "Um QR Code liga o cofre à extensão do Firefox."
+   },
+   {
+    "titulo": "Compartilhe",
+    "texto": "Libere um exame para uma pessoa, com prazo."
+   },
+   {
+    "titulo": "Revogue",
+    "texto": "Um toque encerra o acesso."
+   }
+  ],
+  "negocio": {
+   "receita": "Gratuito para o paciente; clínicas e laboratórios pagam para entregar laudos.",
+   "custos": "Servidor, auditoria de segurança e suporte.",
+   "validar": "Se um laboratório aceita entregar laudos pelo cofre."
+  },
+  "roadmap": {
+   "hoje": "Protótipo com criptografia real e rede local simulada.",
+   "proximo": "Publicar o servidor e assinar a extensão.",
+   "depois": "Auditoria externa e ligação com os apps de saúde do grupo."
+  }
+ },
+ "sheng": {
+  "objetivo": "Ensinar e apoiar a prática da Medicina Tradicional Chinesa com um atlas que se explora em 3D.",
+  "publico": "Acupunturistas, estudantes e professores.",
+  "passos": [
+   {
+    "titulo": "Explore",
+    "texto": "Gire o corpo e toque em pontos e meridianos."
+   },
+   {
+    "titulo": "Consulte",
+    "texto": "Cada ponto leva aos protocolos em que aparece."
+   },
+   {
+    "titulo": "Organize",
+    "texto": "Agenda e acompanhamento ficam no mesmo app."
+   },
+   {
+    "titulo": "Reveja",
+    "texto": "O histórico mostra a evolução de cada atendimento."
+   }
+  ],
+  "negocio": {
+   "receita": "Assinatura para profissionais e licença para escolas.",
+   "custos": "Servidor, conteúdo revisado e modelos 3D.",
+   "validar": "Se uma escola usa o atlas em uma turma inteira."
+  },
+  "roadmap": {
+   "hoje": "No ar, com atlas 3D, protocolos e agenda.",
+   "proximo": "Revisão do conteúdo por especialistas.",
+   "depois": "Trilhas de estudo e o livro Yang Sheng ligados ao atlas."
+  }
+ },
+ "axon": {
+  "objetivo": "Permitir ver, em simulação, como a corrente elétrica age no nervo, sem tocar em um paciente.",
+  "publico": "Pesquisadores, professores e estudantes de biofísica e neurociência.",
+  "passos": [
+   {
+    "titulo": "Escolha",
+    "texto": "Selecione nervo, eletrodo e forma do estímulo."
+   },
+   {
+    "titulo": "Simule",
+    "texto": "O modelo calcula a resposta da fibra e os limites de segurança."
+   },
+   {
+    "titulo": "Observe",
+    "texto": "O mapa anatômico 3D mostra onde aquilo acontece."
+   },
+   {
+    "titulo": "Reproduza",
+    "texto": "Os scripts permitem repetir o resultado."
+   }
+  ],
+  "negocio": {
+   "receita": "Licença para universidades, cursos e apoio de editais de pesquisa.",
+   "custos": "Servidor, validação científica e modelos anatômicos.",
+   "validar": "Se um curso usa o simulador em uma disciplina."
+  },
+  "roadmap": {
+   "hoje": "No ar em versão alfa; ferramenta de ensino, não dispositivo médico.",
+   "proximo": "Comparar resultados com dados publicados.",
+   "depois": "Módulos por técnica e artigos com scripts abertos."
+  }
+ },
+ "lab-m3d-pro": {
+  "objetivo": "Planejar uma rede que aproxime o soro antiofídico de quem mora longe dos hospitais.",
+  "publico": "Gestores de saúde, pesquisadores e parceiros do projeto.",
+  "passos": [
+   {
+    "titulo": "Entenda",
+    "texto": "A página do projeto explica o piloto e as metas."
+   },
+   {
+    "titulo": "Mapeie",
+    "texto": "O painel territorial mostra onde estão os riscos e as distâncias."
+   },
+   {
+    "titulo": "Gerencie",
+    "texto": "O ViperM3D acompanha etapas e responsáveis."
+   },
+   {
+    "titulo": "Compartilhe",
+    "texto": "Os resumos servem para reuniões com parceiros."
+   }
+  ],
+  "negocio": {
+   "receita": "Editais, convênios públicos e parceria com institutos produtores.",
+   "custos": "Equipe de campo, logística refrigerada, laboratório e licenças.",
+   "validar": "Se um município e um instituto assinam o piloto."
+  },
+  "roadmap": {
+   "hoje": "No ar, com projeto, mapa e painel; os dados ficam no navegador.",
+   "proximo": "Fechar parceiros e o plano do piloto.",
+   "depois": "Banco compartilhado e expansão para outras doenças tropicais."
+  }
+ },
+ "shop-telemedicina": {
+  "objetivo": "Registrar a primeira versão da telemedicina com IA do grupo, base para os apps atuais.",
+  "publico": "Equipe técnica e parceiros que querem ver a origem do projeto.",
+  "passos": [
+   {
+    "titulo": "Faça a triagem",
+    "texto": "O paciente descreve o que sente e a IA organiza."
+   },
+   {
+    "titulo": "Encaminhe",
+    "texto": "O caso vai para o profissional certo."
+   },
+   {
+    "titulo": "Atenda",
+    "texto": "A consulta acontece por vídeo no navegador."
+   },
+   {
+    "titulo": "Registre",
+    "texto": "Cada perfil vê apenas os seus dados."
+   }
+  ],
+  "negocio": {
+   "receita": "Não é produto à venda: o que funcionou segue no Tele M3D Pro e no Talk.",
+   "custos": "Só o de manter o código guardado.",
+   "validar": "Quais partes ainda valem ser reaproveitadas."
+  },
+  "roadmap": {
+   "hoje": "Protótipo em Python, PHP e SQLite.",
+   "proximo": "Levar as partes úteis para os apps atuais.",
+   "depois": "Arquivar como histórico do grupo."
+  }
+ },
+ "medicos-mais-vagas": {
+  "objetivo": "Ajudar o médico a escolher o município com mais chance de alocação no 46º ciclo do Mais Médicos.",
+  "publico": "Médicos candidatos ao programa.",
+  "passos": [
+   {
+    "titulo": "Informe o perfil",
+    "texto": "O painel usa os seus dados para estimar a chance."
+   },
+   {
+    "titulo": "Compare",
+    "texto": "Veja regiões, estados e municípios no mapa e no ranking."
+   },
+   {
+    "titulo": "Ajuste",
+    "texto": "Mude pesos e filtros conforme a sua prioridade."
+   },
+   {
+    "titulo": "Decida",
+    "texto": "Monte a sua lista de preferências."
+   }
+  ],
+  "negocio": {
+   "receita": "Gratuito no ciclo; depois, alertas e relatório pago por edital.",
+   "custos": "Atualizar os dados a cada edital.",
+   "validar": "Quantos candidatos usam o painel até o fim das inscrições."
+  },
+  "roadmap": {
+   "hoje": "Painel pronto, com mapa, ranking e distritos indígenas. A chance é estimativa.",
+   "proximo": "Publicar com endereço próprio.",
+   "depois": "Comparar a estimativa com o resultado e cobrir novos ciclos."
+  }
+ },
+ "revalida-pratico": {
+  "objetivo": "Treinar a prova prática do Revalida como ela é: estação, tempo contado e checklist.",
+  "publico": "Médicos formados no exterior que vão fazer a 2ª fase.",
+  "passos": [
+   {
+    "titulo": "Escolha a estação",
+    "texto": "Cada caso traz o cenário e o tempo."
+   },
+   {
+    "titulo": "Atenda",
+    "texto": "Sozinho com IA, em dupla ou com observadores, por vídeo."
+   },
+   {
+    "titulo": "Confira o PEP",
+    "texto": "O checklist mostra o que valeu ponto e o que faltou."
+   },
+   {
+    "titulo": "Repita",
+    "texto": "O histórico aponta onde treinar mais."
+   }
+  ],
+  "negocio": {
+   "receita": "Assinatura pelo período da prova e pacotes para grupos de estudo.",
+   "custos": "Vídeo por minuto, IA e revisão médica das estações.",
+   "validar": "Se quem treina em dupla volta toda semana até a prova."
+  },
+  "roadmap": {
+   "hoje": "No ar, com modos solo, dupla e observadores.",
+   "proximo": "Ampliar as estações revisadas por médicos.",
+   "depois": "Simulados com data marcada e correção por professores."
+  }
+ },
+ "revalida-inep-prep": {
+  "objetivo": "Encaixar o estudo do Revalida em sessões de 10 minutos no celular.",
+  "publico": "Candidatos que trabalham e estudam nos intervalos.",
+  "passos": [
+   {
+    "titulo": "Abra",
+    "texto": "Uma sessão curta já está pronta."
+   },
+   {
+    "titulo": "Resolva",
+    "texto": "A IA cria uma estação que você ainda não viu."
+   },
+   {
+    "titulo": "Receba a nota",
+    "texto": "A correção sai na hora, item por item."
+   },
+   {
+    "titulo": "Continue",
+    "texto": "A próxima sessão parte do que você errou."
+   }
+  ],
+  "negocio": {
+   "receita": "Assinatura mensal de baixo valor, junto com o Revalida Prático.",
+   "custos": "IA por sessão, servidor e lojas de aplicativo.",
+   "validar": "Se o candidato completa cinco sessões por semana."
+  },
+  "roadmap": {
+   "hoje": "Servidor e app de celular prontos, ainda separados.",
+   "proximo": "Publicar o servidor e juntar a tela.",
+   "depois": "Unir a conta e o progresso ao Revalida Prático."
+  }
+ },
+ "pratica-m3d": {
+  "objetivo": "Organizar todo o estudo da 2ª fase numa mesa de trabalho: agenda, temas, estações e colegas.",
+  "publico": "Candidatos ao Revalida que seguem um plano de estudo.",
+  "passos": [
+   {
+    "titulo": "Planeje",
+    "texto": "A agenda distribui as revisões até a prova."
+   },
+   {
+    "titulo": "Conecte",
+    "texto": "O grafo mostra como os temas se ligam."
+   },
+   {
+    "titulo": "Pratique",
+    "texto": "Abra uma estação direto do tema."
+   },
+   {
+    "titulo": "Compartilhe",
+    "texto": "Estude com a comunidade e o assistente 3D."
+   }
+  ],
+  "negocio": {
+   "receita": "Assinatura única com os outros apps do Revalida.",
+   "custos": "Servidor, IA e curadoria de conteúdo.",
+   "validar": "Se o plano de estudo é seguido por um mês."
+  },
+  "roadmap": {
+   "hoje": "No ar, com agenda, grafo, comunidade e assistente.",
+   "proximo": "Revisar conteúdo com médicos aprovados.",
+   "depois": "Um só login para os três apps do Revalida."
+  }
+ },
+ "qxmind": {
+  "objetivo": "Ensinar cirurgia com vídeo confiável: cada vídeo tem selo que prova a origem.",
+  "publico": "Residentes, cirurgiões e serviços de ensino.",
+  "passos": [
+   {
+    "titulo": "Assista",
+    "texto": "A galeria mostra vídeos com selo de autenticidade."
+   },
+   {
+    "titulo": "Aprofunde",
+    "texto": "O mapa de complicações liga o erro à conduta."
+   },
+   {
+    "titulo": "Participe",
+    "texto": "Eventos ao vivo e comunidade por especialidade."
+   },
+   {
+    "titulo": "Comprove",
+    "texto": "Simulador e conquistas registram o avanço."
+   }
+  ],
+  "negocio": {
+   "receita": "Assinatura individual, licença para residências e eventos patrocinados.",
+   "custos": "Hospedagem de vídeo, transmissão e revisão por especialistas.",
+   "validar": "Se um serviço de residência publica os próprios vídeos ali."
+  },
+  "roadmap": {
+   "hoje": "No ar, com demonstração sem cadastro.",
+   "proximo": "Convidar os primeiros autores e revisar os vídeos.",
+   "depois": "Certificados e trilhas por especialidade."
+  }
+ },
+ "m3d-stamp": {
+  "objetivo": "Provar que um vídeo é original e não foi trocado ou editado.",
+  "publico": "Autores de vídeo médico, escolas e canais.",
+  "passos": [
+   {
+    "titulo": "Envie",
+    "texto": "O sistema recebe o vídeo e registra o autor."
+   },
+   {
+    "titulo": "Sele",
+    "texto": "Entram a marca invisível, o selo visível e o manifesto assinado."
+   },
+   {
+    "titulo": "Publique",
+    "texto": "O vídeo selado circula normalmente."
+   },
+   {
+    "titulo": "Verifique",
+    "texto": "Qualquer pessoa confere se o selo é válido."
+   }
+  ],
+  "negocio": {
+   "receita": "Pacote de selos e integração paga para plataformas de vídeo.",
+   "custos": "Processamento de vídeo, servidor e segurança das chaves.",
+   "validar": "Se o selo resiste à recompressão das redes sociais."
+  },
+  "roadmap": {
+   "hoje": "Funciona em servidor próprio e já inspira o selo do QXMind.",
+   "proximo": "Publicar em endereço próprio.",
+   "depois": "Verificação aberta ao público e uso por outros apps."
+  }
+ },
+ "tubem3d": {
+  "objetivo": "Transformar vídeo clínico em algo que se lê, se busca e se discute.",
+  "publico": "Estudantes e profissionais que aprendem por vídeo.",
+  "passos": [
+   {
+    "titulo": "Abra o vídeo",
+    "texto": "A transcrição acompanha a fala."
+   },
+   {
+    "titulo": "Busque",
+    "texto": "Encontre a palavra e pule para o minuto."
+   },
+   {
+    "titulo": "Comente",
+    "texto": "A discussão fica presa ao momento do vídeo."
+   },
+   {
+    "titulo": "Pergunte",
+    "texto": "A IA responde e mostra o trecho de onde tirou."
+   }
+  ],
+  "negocio": {
+   "receita": "Assinatura para escolas e canais; plano gratuito com limite.",
+   "custos": "Transcrição, armazenamento de vídeo e IA.",
+   "validar": "Se a busca no vídeo economiza tempo de estudo."
+  },
+  "roadmap": {
+   "hoje": "Em desenvolvimento, com código privado.",
+   "proximo": "Demonstração pública com poucos vídeos.",
+   "depois": "Unir ao QXMind e ao M3D Stamp."
+  }
+ },
+ "walk-n-talk": {
+  "objetivo": "Fazer a pessoa falar um idioma desde o primeiro dia, com um professor 3D ao lado.",
+  "publico": "Quem quer aprender inglês, espanhol, italiano, alemão, mandarim ou guarani.",
+  "passos": [
+   {
+    "titulo": "Rota e voz",
+    "texto": "Ande pela cena e repita em voz alta."
+   },
+   {
+    "titulo": "Onda e reforço",
+    "texto": "Veja a sua voz e corrija o som."
+   },
+   {
+    "titulo": "Estúdio ao vivo",
+    "texto": "Converse com o professor 3D."
+   },
+   {
+    "titulo": "Avance",
+    "texto": "Novas missões partem dos seus erros."
+   }
+  ],
+  "negocio": {
+   "receita": "Assinatura individual e turmas para escolas e empresas.",
+   "custos": "Voz ao vivo por minuto, IA e revisão dos professores.",
+   "validar": "Se o aluno fala pelo menos dez minutos por dia."
+  },
+  "roadmap": {
+   "hoje": "No ar, com seis idiomas e modos simples e avançado.",
+   "proximo": "Turmas-piloto com código de professor.",
+   "depois": "Mais idiomas e relatórios para escolas."
+  }
+ },
+ "learnpack": {
+  "objetivo": "Transformar um texto, PDF ou vídeo em uma trilha de estudo pronta.",
+  "publico": "Estudantes, professores e equipes em treinamento.",
+  "passos": [
+   {
+    "titulo": "Envie o material",
+    "texto": "Texto, PDF ou vídeo."
+   },
+   {
+    "titulo": "Receba a trilha",
+    "texto": "A IA divide em aulas curtas."
+   },
+   {
+    "titulo": "Fixe",
+    "texto": "Cartões de memória revisam o que importa."
+   },
+   {
+    "titulo": "Estude sem internet",
+    "texto": "O pacote funciona offline."
+   }
+  ],
+  "negocio": {
+   "receita": "Plano gratuito com limite e assinatura para criar mais trilhas.",
+   "custos": "IA por trilha criada e servidor.",
+   "validar": "Se professores reaproveitam as trilhas com a turma."
+  },
+  "roadmap": {
+   "hoje": "App em PHP pronto, com manuais do usuário e do administrador.",
+   "proximo": "Publicar com Docker em endereço próprio.",
+   "depois": "Biblioteca pública de trilhas e venda no Marketplace."
+  }
+ },
+ "jah": {
+  "objetivo": "Ajudar família e escola a perceber sinais de altas habilidades por meio de jogos. Não faz diagnóstico.",
+  "publico": "Famílias e escolas de crianças de cerca de 9 anos.",
+  "passos": [
+   {
+    "titulo": "A criança joga",
+    "texto": "As missões observam raciocínio, criação e interesse."
+   },
+   {
+    "titulo": "Os adultos respondem",
+    "texto": "Família e escola preenchem um questionário."
+   },
+   {
+    "titulo": "Sai o relatório",
+    "texto": "Ele junta o jogo e as respostas."
+   },
+   {
+    "titulo": "Procure um profissional",
+    "texto": "O relatório serve de ponto de partida."
+   }
+  ],
+  "negocio": {
+   "receita": "Gratuito para famílias; licença para escolas e redes de ensino.",
+   "custos": "Servidor, IA e revisão por especialistas em educação.",
+   "validar": "Se especialistas consideram o relatório útil."
+  },
+  "roadmap": {
+   "hoje": "No ar. As respostas da criança ficam protegidas e a IA não recebe o nome.",
+   "proximo": "Estudo com escolas e revisão por especialistas.",
+   "depois": "Outras idades e relatório para redes de ensino."
+  }
+ },
+ "somnia": {
+  "objetivo": "Manter vivas as lendas de Santos e da Baixada, em formatos que crianças e adultos querem abrir.",
+  "publico": "Escolas, visitantes e moradores da Baixada Santista.",
+  "passos": [
+   {
+    "titulo": "Leia",
+    "texto": "As lendas aparecem em quadrinhos, com fontes."
+   },
+   {
+    "titulo": "Colecione",
+    "texto": "Personagens viram cartas de RPG."
+   },
+   {
+    "titulo": "Jogue",
+    "texto": "Duelo, quiz e cartões de memória."
+   },
+   {
+    "titulo": "Visite",
+    "texto": "O museu 3D reúne o acervo."
+   }
+  ],
+  "negocio": {
+   "receita": "Projetos culturais, licença para escolas e parceria com turismo.",
+   "custos": "Ilustração, pesquisa histórica e servidor.",
+   "validar": "Se uma escola usa as lendas em sala."
+  },
+  "roadmap": {
+   "hoje": "No ar, com 16 lendas e 25 personagens.",
+   "proximo": "Roteiro de aula para professores.",
+   "depois": "Cartas impressas e lendas de outras cidades."
+  }
+ },
+ "ph7": {
+  "objetivo": "Oferecer uma mesa de trabalho no navegador para a coleção Aprendendo a Aprender.",
+  "publico": "Alunos e professores da coleção.",
+  "passos": [
+   {
+    "titulo": "Entre",
+    "texto": "A área de trabalho abre no navegador."
+   },
+   {
+    "titulo": "Organize",
+    "texto": "Arquivos ficam em pastas, como no computador."
+   },
+   {
+    "titulo": "Pratique",
+    "texto": "O terminal permite testar comandos."
+   },
+   {
+    "titulo": "Continue",
+    "texto": "Tudo está lá quando você volta."
+   }
+  ],
+  "negocio": {
+   "receita": "Incluído na coleção; licença para escolas.",
+   "custos": "Servidor, segurança do terminal e suporte.",
+   "validar": "Se a turma dispensa instalar programas."
+  },
+  "roadmap": {
+   "hoje": "No ar, com gerenciador de arquivos e terminal.",
+   "proximo": "Limites de segurança por aluno.",
+   "depois": "Aulas prontas dentro da área de trabalho."
+  }
+ },
+ "harmonia": {
+  "objetivo": "Transformar um som, uma foto de partitura ou uma cifra em partitura de piano que você edita.",
+  "publico": "Pianistas, professores e compositores.",
+  "passos": [
+   {
+    "titulo": "Envie",
+    "texto": "Áudio, foto ou cifra."
+   },
+   {
+    "titulo": "Receba",
+    "texto": "A IA escreve a partitura de piano."
+   },
+   {
+    "titulo": "Edite",
+    "texto": "Arraste notas, harmonize compassos e regrave trechos."
+   },
+   {
+    "titulo": "Exporte",
+    "texto": "MIDI, PDF, WAV ou MP3."
+   }
+  ],
+  "negocio": {
+   "receita": "Plano gratuito com limite e assinatura para uso intenso.",
+   "custos": "Processamento de áudio, IA e servidor.",
+   "validar": "Se o músico corrige menos do que escreveria à mão."
+  },
+  "roadmap": {
+   "hoje": "No ar em versão alfa, com biblioteca e colaboração ao vivo.",
+   "proximo": "Medir e melhorar a precisão da transcrição.",
+   "depois": "Publicação de arranjos e ligação com Tocata e MelodIA."
+  }
+ },
+ "melodia-orquestra": {
+  "objetivo": "Levar uma letra ou um assobio até a canção orquestrada, com voz e partitura.",
+  "publico": "Compositores, professores de música e curiosos.",
+  "passos": [
+   {
+    "titulo": "Conte a ideia",
+    "texto": "Uma letra, um tema ou um áudio."
+   },
+   {
+    "titulo": "Ouça a melodia",
+    "texto": "O app compõe pelas sílabas da letra."
+   },
+   {
+    "titulo": "Orquestre",
+    "texto": "Escolha estilo, instrumentos e voz."
+   },
+   {
+    "titulo": "Leve",
+    "texto": "Baixe áudio, MIDI, PDF ou partitura editável."
+   }
+  ],
+  "negocio": {
+   "receita": "Créditos por canção e assinatura para criadores.",
+   "custos": "Voz neural, IA e processamento de áudio.",
+   "validar": "Se o usuário termina e compartilha a canção."
+  },
+  "roadmap": {
+   "hoje": "No ar, com voz cantada, estudos e exportação.",
+   "proximo": "Voz mais natural e modelos por estilo.",
+   "depois": "Publicação na radIA e videoclipe no show.m3d."
+  }
+ },
+ "tocata": {
+  "objetivo": "Transformar o PDF da partitura em um professor que ouve você tocar.",
+  "publico": "Estudantes de música e professores.",
+  "passos": [
+   {
+    "titulo": "Anexe a partitura",
+    "texto": "PDF, foto, MusicXML ou MIDI."
+   },
+   {
+    "titulo": "Escolha a música",
+    "texto": "Cada título vira um item da sua lista."
+   },
+   {
+    "titulo": "Toque",
+    "texto": "As notas caem e o microfone confere afinação e tempo."
+   },
+   {
+    "titulo": "Melhore",
+    "texto": "O app mostra os compassos para repetir."
+   }
+  ],
+  "negocio": {
+   "receita": "Assinatura para alunos e plano com turmas para escolas.",
+   "custos": "IA na transcrição e servidor.",
+   "validar": "Se o aluno pratica mais dias por semana com o app."
+  },
+  "roadmap": {
+   "hoje": "No ar, com dedilhado 3D de vários instrumentos.",
+   "proximo": "Testes com professores e turmas.",
+   "depois": "Tarefas do professor e repertório licenciado."
+  }
+ },
+ "audio2score": {
+  "objetivo": "Mostrar, numa demonstração simples, o motor que ouve uma gravação e escreve a partitura.",
+  "publico": "Músicos curiosos e desenvolvedores.",
+  "passos": [
+   {
+    "titulo": "Envie a gravação",
+    "texto": "Um trecho curto basta."
+   },
+   {
+    "titulo": "O motor escuta",
+    "texto": "Ele separa altura, duração e pulso."
+   },
+   {
+    "titulo": "Veja a partitura",
+    "texto": "As notas aparecem na pauta."
+   },
+   {
+    "titulo": "Use",
+    "texto": "O mesmo motor trabalha dentro da MelodIA."
+   }
+  ],
+  "negocio": {
+   "receita": "Cobrança por uso para outros apps que queiram o motor.",
+   "custos": "Processamento de áudio e manutenção do motor.",
+   "validar": "Quantas notas saem certas em gravações reais."
+  },
+  "roadmap": {
+   "hoje": "Pacote pronto para instalar no OS.",
+   "proximo": "Liberar no Marketplace.",
+   "depois": "API paga para terceiros."
+  }
+ },
+ "radia-m3d": {
+  "objetivo": "Criar uma rádio em que apresentadores de IA conversam sobre o tema que você escolher.",
+  "publico": "Ouvintes, professores e equipes que querem discutir um tema.",
+  "passos": [
+   {
+    "titulo": "Escolha o tema",
+    "texto": "Você define o assunto da estação."
+   },
+   {
+    "titulo": "Ouça",
+    "texto": "Os apresentadores debatem no estúdio 3D."
+   },
+   {
+    "titulo": "Participe",
+    "texto": "Levante a mão e traga um dado para a mesa."
+   },
+   {
+    "titulo": "Avalie",
+    "texto": "No dAIly, uma banca analisa o seu projeto."
+   }
+  ],
+  "negocio": {
+   "receita": "Assinatura para estações próprias e versão para empresas.",
+   "custos": "Voz, IA por hora de programa e servidor.",
+   "validar": "Se a pessoa ouve um programa até o fim."
+  },
+  "roadmap": {
+   "hoje": "No ar, com podcast, banca de analistas e moderação.",
+   "proximo": "Programas fixos com horário.",
+   "depois": "Estações por área, com conteúdo dos outros apps."
+  }
+ },
+ "show-m3d": {
+  "objetivo": "Gerar um videoclipe com letra sincronizada a partir de um áudio.",
+  "publico": "Músicos independentes e criadores de conteúdo.",
+  "passos": [
+   {
+    "titulo": "Envie o áudio",
+    "texto": "A música pronta ou uma gravação."
+   },
+   {
+    "titulo": "A letra é sincronizada",
+    "texto": "Cada verso ganha o seu tempo."
+   },
+   {
+    "titulo": "O vídeo é montado",
+    "texto": "As cenas seguem a música."
+   },
+   {
+    "titulo": "Baixe",
+    "texto": "O clipe fica pronto para publicar."
+   }
+  ],
+  "negocio": {
+   "receita": "Cobrança por videoclipe gerado.",
+   "custos": "Geração de vídeo, o maior custo, IA e armazenamento.",
+   "validar": "Se o custo por clipe cabe no preço que o músico paga."
+  },
+  "roadmap": {
+   "hoje": "Serviço em código, ainda sem página para o público.",
+   "proximo": "Concluir o estudo de custos e publicar uma demonstração.",
+   "depois": "Receber músicas direto da MelodIA."
+  }
+ },
+ "album-de-fotos": {
+  "objetivo": "Organizar as fotos do seu computador sem enviar nada para a nuvem.",
+  "publico": "Famílias com milhares de fotos espalhadas.",
+  "passos": [
+   {
+    "titulo": "Instale",
+    "texto": "O álbum roda no seu próprio computador."
+   },
+   {
+    "titulo": "Escolha a pasta",
+    "texto": "Ele também lê a biblioteca do Fotos, no Mac."
+   },
+   {
+    "titulo": "Navegue",
+    "texto": "Tudo aparece por data."
+   },
+   {
+    "titulo": "Abra no celular",
+    "texto": "Basta estar no mesmo Wi-Fi."
+   }
+  ],
+  "negocio": {
+   "receita": "Versão gratuita e licença única com recursos extras.",
+   "custos": "Desenvolvimento e suporte; quase nenhum servidor.",
+   "validar": "Se a pessoa indica para a família."
+  },
+  "roadmap": {
+   "hoje": "Pronto para Windows, Mac e Linux.",
+   "proximo": "Instalador com dois cliques.",
+   "depois": "Reconhecer lugares e pessoas sem sair do computador."
+  }
+ },
+ "appet": {
+  "objetivo": "Juntar numa só casa tudo o que o tutor precisa: saúde, rotina, compras e comunidade.",
+  "publico": "Tutores, profissionais e lojas de pets.",
+  "passos": [
+   {
+    "titulo": "Cadastre o pet",
+    "texto": "Vacinas, peso, rotina e documento num lugar."
+   },
+   {
+    "titulo": "Pergunte",
+    "texto": "A IA orienta e indica quando ir ao veterinário."
+   },
+   {
+    "titulo": "Compre e troque",
+    "texto": "Loja, brechó e serviços."
+   },
+   {
+    "titulo": "Conviva",
+    "texto": "PetMatch, eventos e aventuras."
+   }
+  ],
+  "negocio": {
+   "receita": "Comissão sobre vendas e serviços, e plano para profissionais.",
+   "custos": "IA, vídeo, meios de pagamento e suporte.",
+   "validar": "Se o tutor volta toda semana para registrar algo."
+  },
+  "roadmap": {
+   "hoje": "No ar, com pagamentos ainda em simulação.",
+   "proximo": "Ativar pagamentos e convidar profissionais.",
+   "depois": "Rede de cuidadores e parceria com lojas."
+  }
+ },
+ "gusto": {
+  "objetivo": "Ligar quem cozinha, quem tem espaço e quem quer comer bem.",
+  "publico": "Cozinheiros, donos de cozinha e clientes do bairro.",
+  "passos": [
+   {
+    "titulo": "Troque receitas",
+    "texto": "Publique e adapte as da comunidade."
+   },
+   {
+    "titulo": "Peça o preparo",
+    "texto": "Alguém perto cozinha para você."
+   },
+   {
+    "titulo": "Alugue o espaço",
+    "texto": "Cozinhas e utensílios por período."
+   },
+   {
+    "titulo": "Acompanhe",
+    "texto": "Um código rastreia a entrega."
+   }
+  ],
+  "negocio": {
+   "receita": "Comissão sobre pedidos e aluguéis.",
+   "custos": "Servidor, pagamentos, suporte e regras sanitárias.",
+   "validar": "Se um bairro gera pedidos toda semana."
+  },
+  "roadmap": {
+   "hoje": "No ar em versão alfa, em 5 idiomas.",
+   "proximo": "Piloto em um bairro, com cozinheiros conhecidos.",
+   "depois": "Pagamento integrado e plano para restaurantes."
+  }
+ },
+ "shark": {
+  "objetivo": "Dizer, a partir de um link ou de um texto, se o projeto está pronto para o investidor e o que falta.",
+  "publico": "Empreendedores, incubadoras e o conselho do grupo.",
+  "passos": [
+   {
+    "titulo": "Cole o link",
+    "texto": "Ou descreva a ideia em poucas linhas."
+   },
+   {
+    "titulo": "Veja as lacunas",
+    "texto": "O app mostra o que falta e onde conseguir."
+   },
+   {
+    "titulo": "Receba o estudo",
+    "texto": "Mercado, riscos, plano de ação e roadmap."
+   },
+   {
+    "titulo": "Apresente",
+    "texto": "O pitch sai em PDF."
+   }
+  ],
+  "negocio": {
+   "receita": "Relatório avulso e assinatura para incubadoras.",
+   "custos": "IA por estudo e servidor.",
+   "validar": "Se o empreendedor usa o PDF em uma reunião real."
+  },
+  "roadmap": {
+   "hoje": "No ar, com estudo de mercado e painel das empresas.",
+   "proximo": "Ligar ao Estaleiro para virar projeto e app.",
+   "depois": "Acompanhar metas depois do investimento."
+  }
+ },
+ "in3": {
+  "objetivo": "Mostrar uma incubadora como floresta: cada projeto é uma árvore que cresce de verdade.",
+  "publico": "Incubadoras, investidores convidados e equipes.",
+  "passos": [
+   {
+    "titulo": "Entre por convite",
+    "texto": "Um código de acesso abre a floresta."
+   },
+   {
+    "titulo": "Ache a árvore",
+    "texto": "Cada projeto tem a sua, única."
+   },
+   {
+    "titulo": "Leia o estágio",
+    "texto": "Andaime é início; casa pronta é projeto concluído."
+   },
+   {
+    "titulo": "Acompanhe",
+    "texto": "O painel registra visitas e avanço."
+   }
+  ],
+  "negocio": {
+   "receita": "Assinatura para incubadoras e programas de inovação.",
+   "custos": "Servidor, suporte e criação das cenas.",
+   "validar": "Se uma incubadora troca a planilha pela floresta."
+  },
+  "roadmap": {
+   "hoje": "Em preparação: a compilação ainda falha na página inicial.",
+   "proximo": "Corrigir a compilação e publicar.",
+   "depois": "Receber os projetos do SHARK e do Estaleiro."
+  }
+ },
+ "shop-m3d": {
+  "objetivo": "Aproximar cliente e lojista por comunidades de interesse, sem depender de anúncio.",
+  "publico": "Pequenos lojistas e grupos que compram por indicação.",
+  "passos": [
+   {
+    "titulo": "Entre pelo convite",
+    "texto": "O lojista ou um amigo indica."
+   },
+   {
+    "titulo": "Passeie",
+    "texto": "As lojas ficam num bairro que você percorre."
+   },
+   {
+    "titulo": "Monte o pedido",
+    "texto": "O carrinho separa os itens por loja."
+   },
+   {
+    "titulo": "Combine",
+    "texto": "Cada lojista recebe só o que é dele."
+   }
+  ],
+  "negocio": {
+   "receita": "Mensalidade do lojista e taxa sobre recursos extras.",
+   "custos": "Servidor, tradução por IA e suporte aos lojistas.",
+   "validar": "Se dez lojistas de um bairro vendem por ali."
+  },
+  "roadmap": {
+   "hoje": "No ar, por convite, com demonstração aberta.",
+   "proximo": "Primeiros lojistas e catálogo real.",
+   "depois": "Pagamento integrado e novas comunidades."
+  }
+ },
+ "contos-e-contas": {
+  "objetivo": "Montar a declaração do imposto de renda a partir dos seus documentos, com conferência.",
+  "publico": "Contribuintes e pequenos escritórios de contabilidade.",
+  "passos": [
+   {
+    "titulo": "Fotografe",
+    "texto": "Informes e recibos são lidos por OCR."
+   },
+   {
+    "titulo": "Classifique",
+    "texto": "Cada valor vai para a ficha certa."
+   },
+   {
+    "titulo": "Confira",
+    "texto": "O app aponta o que falta ou não bate."
+   },
+   {
+    "titulo": "Exporte",
+    "texto": "O arquivo segue para o programa da Receita."
+   }
+  ],
+  "negocio": {
+   "receita": "Preço por declaração e plano para contadores.",
+   "custos": "OCR, servidor, atualização anual das regras e revisão contábil.",
+   "validar": "Se um contador aceita o resultado sem refazer."
+  },
+  "roadmap": {
+   "hoje": "Protótipo; falta definir o banco de dados.",
+   "proximo": "Revisar as regras do ano com um contador.",
+   "depois": "Painel para escritórios com muitos clientes."
+  }
+ },
+ "testforge-ai": {
+  "objetivo": "Transformar um pedido escrito em plano de testes, com casos, riscos e acompanhamento.",
+  "publico": "Equipes pequenas de software e quem pede testes.",
+  "passos": [
+   {
+    "titulo": "Cole o pedido",
+    "texto": "Texto livre, do jeito que chegou."
+   },
+   {
+    "titulo": "Receba o plano",
+    "texto": "Critérios, casos de teste e riscos."
+   },
+   {
+    "titulo": "Relate",
+    "texto": "O testador escreve e arrasta os prints."
+   },
+   {
+    "titulo": "Acompanhe",
+    "texto": "Painel estatístico e kanban mostram o avanço."
+   }
+  ],
+  "negocio": {
+   "receita": "Assinatura por equipe.",
+   "custos": "IA por plano e servidor.",
+   "validar": "Se o plano da IA acha falhas que a equipe não previa."
+  },
+  "roadmap": {
+   "hoje": "App em PHP pronto para instalar.",
+   "proximo": "Publicar e usar nos próprios apps do grupo.",
+   "depois": "Ligar ao GitHub e ao Estaleiro."
+  }
+ },
+ "os-m3d": {
+  "objetivo": "Ser a porta única dos apps do grupo: uma conta, uma carteira e uma loja.",
+  "publico": "Usuários dos apps, equipes e administradores de estações.",
+  "passos": [
+   {
+    "titulo": "Entre",
+    "texto": "Uma conta abre todos os apps."
+   },
+   {
+    "titulo": "Escolha na loja",
+    "texto": "Cada app ganha o seu endereço."
+   },
+   {
+    "titulo": "Use créditos",
+    "texto": "A carteira TM3D paga em qualquer app."
+   },
+   {
+    "titulo": "Administre",
+    "texto": "O console libera pacotes e estações."
+   }
+  ],
+  "negocio": {
+   "receita": "Venda de créditos e parte da receita dos apps da loja.",
+   "custos": "Servidor, segurança, suporte e meios de pagamento.",
+   "validar": "Se quem usa um app abre um segundo pela loja."
+  },
+  "roadmap": {
+   "hoje": "No ar, com painel, loja, créditos e console.",
+   "proximo": "Receber os apps do Marketplace como pacotes.",
+   "depois": "Abrir a loja para outros desenvolvedores."
+  }
+ },
+ "blinknbrick": {
+  "objetivo": "Projetar peças de montar e chegar até a impressão 3D, com manual e tudo.",
+  "publico": "Makers, escolas e quem tem impressora 3D.",
+  "passos": [
+   {
+    "titulo": "Monte",
+    "texto": "O editor 3D encaixa as peças no padrão de 8 mm."
+   },
+   {
+    "titulo": "Personalize",
+    "texto": "Crie peças pelas medidas que você quer."
+   },
+   {
+    "titulo": "Documente",
+    "texto": "Saem desenho técnico e manual em PDF."
+   },
+   {
+    "titulo": "Imprima",
+    "texto": "Baixe o STL ou peça na Rede 3D."
+   }
+  ],
+  "negocio": {
+   "receita": "Comissão na Rede 3D e assinatura para escolas.",
+   "custos": "Servidor, IA e suporte aos impressores.",
+   "validar": "Se a peça impressa encaixa na primeira tentativa."
+  },
+  "roadmap": {
+   "hoje": "No ar, com editor, estúdio e Rede 3D.",
+   "proximo": "Testes de encaixe com impressores parceiros.",
+   "depois": "Kits para escolas e catálogo de projetos."
+  }
+ },
+ "wi-fi-space-mapper": {
+  "objetivo": "Desenhar um ambiente em 3D usando o sinal do Wi-Fi.",
+  "publico": "Técnicos de rede, arquitetos e pesquisadores.",
+  "passos": [
+   {
+    "titulo": "Instale",
+    "texto": "O programa roda no computador com a placa Wi-Fi."
+   },
+   {
+    "titulo": "Capture",
+    "texto": "Ande pelo ambiente enquanto ele mede."
+   },
+   {
+    "titulo": "Meça",
+    "texto": "Réguas mostram distâncias e áreas."
+   },
+   {
+    "titulo": "Exporte",
+    "texto": "Planilha, PDF ou modelo 3D."
+   }
+  ],
+  "negocio": {
+   "receita": "Licença por computador e serviço de mapeamento.",
+   "custos": "Placas compatíveis, testes e suporte técnico.",
+   "validar": "Qual o erro médio comparado com a trena."
+  },
+  "roadmap": {
+   "hoje": "Portal instalável em Linux, em 4 idiomas.",
+   "proximo": "Medir a precisão em ambientes reais.",
+   "depois": "Versão com equipamento próprio."
+  }
+ },
+ "dronedrop": {
+  "objetivo": "Organizar o céu da cidade para que drones entreguem com segurança.",
+  "publico": "Operadores de drones, empresas de entrega e reguladores.",
+  "passos": [
+   {
+    "titulo": "Planeje a malha",
+    "texto": "Pontos de pouso, apoio e recarga no mapa."
+   },
+   {
+    "titulo": "Registre o pacote",
+    "texto": "Um código acompanha a carga."
+   },
+   {
+    "titulo": "Monitore",
+    "texto": "Veja cada voo e a distância entre drones."
+   },
+   {
+    "titulo": "Assuma",
+    "texto": "Um piloto de emergência pode tomar o controle."
+   }
+  ],
+  "negocio": {
+   "receita": "Licença para operadores e projetos com cidades.",
+   "custos": "Servidor, homologação, seguro e testes de voo.",
+   "validar": "Se um operador autorizado aceita testar em área controlada."
+  },
+  "roadmap": {
+   "hoje": "Simulação completa em código; voos reais dependem de autorização.",
+   "proximo": "Corrigir a instalação e publicar a demonstração.",
+   "depois": "Teste em campo com operador autorizado."
+  }
+ },
+ "imposicao-de-cadernos": {
+  "objetivo": "Montar as folhas de um livro na ordem certa para imprimir, dobrar e costurar.",
+  "publico": "Encadernadores, editoras pequenas e autores.",
+  "passos": [
+   {
+    "titulo": "Informe as páginas",
+    "texto": "Diga quantas são e o tamanho do caderno."
+   },
+   {
+    "titulo": "Veja o mapa",
+    "texto": "Frente e verso de cada folha."
+   },
+   {
+    "titulo": "Imprima",
+    "texto": "Na ordem que a dobra pede."
+   },
+   {
+    "titulo": "Costure",
+    "texto": "Cada caderno já sai numerado."
+   }
+  ],
+  "negocio": {
+   "receita": "Gratuito, como porta de entrada para os apps de livro do grupo.",
+   "custos": "Quase nenhum: roda no navegador.",
+   "validar": "Se um encadernador usa em um livro inteiro."
+  },
+  "roadmap": {
+   "hoje": "Pacote pronto para instalar no OS.",
+   "proximo": "Liberar no Marketplace.",
+   "depois": "Gerar o PDF já montado."
+  }
+ },
+ "ritmos-do-mundo": {
+  "objetivo": "Mostrar o mundo pela música: de onde vem cada ritmo, como se dança e do que ele é feito.",
+  "publico": "Curiosos, professores de música e dança, e crianças.",
+  "passos": [
+   {
+    "titulo": "Toque no mapa",
+    "texto": "Cada ponto é um estilo musical."
+   },
+   {
+    "titulo": "Ouça",
+    "texto": "O app toca o ritmo e conta a origem."
+   },
+   {
+    "titulo": "Dance",
+    "texto": "Passos com variações e treino de tempo."
+   },
+   {
+    "titulo": "Desmonte",
+    "texto": "Ligue e desligue as camadas do ritmo."
+   }
+  ],
+  "negocio": {
+   "receita": "Acesso livre; licença com roteiro de aula para escolas.",
+   "custos": "Pesquisa cultural e servidor simples.",
+   "validar": "Se professores usam em aula."
+  },
+  "roadmap": {
+   "hoje": "No ar, com 36 estilos e 5 idiomas.",
+   "proximo": "Roteiros de aula por região.",
+   "depois": "Novos estilos sugeridos por comunidades locais."
+  }
+ },
+ "apprende": {
+  "objetivo": "Ensinar tecnologia como quem joga: cada trilha é um mapa, cada conquista, um badge.",
+  "publico": "Quem está começando em tecnologia e mentores.",
+  "passos": [
+   {
+    "titulo": "Entre no mundo",
+    "texto": "Escolha um dos quatro mapas."
+   },
+   {
+    "titulo": "Cumpra a missão",
+    "texto": "Cada etapa ensina uma habilidade."
+   },
+   {
+    "titulo": "Encontre o mentor",
+    "texto": "Aulas ao vivo e mentorias."
+   },
+   {
+    "titulo": "Ganhe o badge",
+    "texto": "O avanço fica visível."
+   }
+  ],
+  "negocio": {
+   "receita": "Assinatura do aluno e comissão sobre mentorias.",
+   "custos": "Servidor, vídeo ao vivo e remuneração dos mentores.",
+   "validar": "Se o aluno termina a primeira trilha."
+  },
+  "roadmap": {
+   "hoje": "Protótipo no ar, com demonstração guiada e dados simulados.",
+   "proximo": "Contas reais e uma primeira trilha completa.",
+   "depois": "Pagamentos, aulas ao vivo e mais mentores."
+  }
+ },
+ "barbapp": {
+  "objetivo": "Encher a cadeira da barbearia sem telefone tocando: o cliente escolhe o corte e marca sozinho.",
+  "publico": "Barbearias e seus clientes.",
+  "passos": [
+   {
+    "titulo": "Escolha o visual",
+    "texto": "Teste cortes no estúdio 3D."
+   },
+   {
+    "titulo": "Veja a agenda",
+    "texto": "Só aparecem os horários livres."
+   },
+   {
+    "titulo": "Reserve",
+    "texto": "Pague pelo app ou na barbearia."
+   },
+   {
+    "titulo": "Gerencie",
+    "texto": "O painel cuida de agenda, chamados e campanhas."
+   }
+  ],
+  "negocio": {
+   "receita": "Mensalidade por barbearia, com plano por número de cadeiras.",
+   "custos": "Servidor, taxa de pagamento, IA e suporte.",
+   "validar": "Se uma barbearia recebe metade das reservas pelo app."
+  },
+  "roadmap": {
+   "hoje": "No ar, com área pública, contas e painel.",
+   "proximo": "Piloto em uma barbearia, com catálogo real.",
+   "depois": "Várias unidades e modelo para salões."
+  }
+ },
+ "porteira-aberta": {
+  "objetivo": "Ninguém mais perder a festa da cidade vizinha: todos os eventos rurais num só mapa.",
+  "publico": "Público do campo, organizadores e expositores.",
+  "passos": [
+   {
+    "titulo": "Procure",
+    "texto": "Por cidade, data ou tipo de evento."
+   },
+   {
+    "titulo": "Planeje",
+    "texto": "Veja no mapa o que está perto."
+   },
+   {
+    "titulo": "Participe",
+    "texto": "Registre interesse e converse com a comunidade."
+   },
+   {
+    "titulo": "Organize",
+    "texto": "Quem promove cuida do evento no mesmo lugar."
+   }
+  ],
+  "negocio": {
+   "receita": "Destaque pago para eventos e plano para organizadores.",
+   "custos": "Atualizar a agenda, servidor e moderação.",
+   "validar": "Se organizadores cadastram eventos por conta própria."
+  },
+  "roadmap": {
+   "hoje": "No ar, com agenda, mapa e contas. Ainda sem pagamento.",
+   "proximo": "Aviso de privacidade, e-mail e primeiros organizadores.",
+   "depois": "Venda de ingressos e hospedagem, com o AraguaiaGo."
+  }
+ },
+ "araguaiago": {
+  "objetivo": "Montar a viagem ao Araguaia inteira num só lugar, da porta de casa até a voadeira.",
+  "publico": "Pescadores, famílias e grupos que viajam ao rio.",
+  "passos": [
+   {
+    "titulo": "Conte a viagem",
+    "texto": "Descreva como imagina ou responda poucas perguntas."
+   },
+   {
+    "titulo": "Compare",
+    "texto": "Van, 4x4, avião ou barco, com pacotes prontos."
+   },
+   {
+    "titulo": "Monte os dias",
+    "texto": "Passeios e refeições, um por um."
+   },
+   {
+    "titulo": "Embarque",
+    "texto": "O voucher com QR Code abre sem sinal."
+   }
+  ],
+  "negocio": {
+   "receita": "Comissão sobre pacotes, transporte e passeios.",
+   "custos": "Meios de pagamento, suporte ao viajante e seguro.",
+   "validar": "Se três operadores locais aceitam vender pelo app."
+  },
+  "roadmap": {
+   "hoje": "Protótipo navegável, com reservas e Pix simulados.",
+   "proximo": "Publicar e fechar os primeiros operadores.",
+   "depois": "Pagamentos reais e eventos do Porteira Aberta no roteiro."
+  }
+ },
+ "colab-m3d": {
+  "objetivo": "Garantir que a amostra chegue ao laboratório certo, com registro de cada mão por onde passou.",
+  "publico": "Clínicas, laboratórios e grupos de pesquisa.",
+  "passos": [
+   {
+    "titulo": "Registre o envio",
+    "texto": "Diga o que vai, de onde e para onde."
+   },
+   {
+    "titulo": "Confira as normas",
+    "texto": "O app reúne as regras de cada tipo de envio."
+   },
+   {
+    "titulo": "Acompanhe",
+    "texto": "Cada troca de mãos fica registrada."
+   },
+   {
+    "titulo": "Receba",
+    "texto": "O laboratório confere e confirma."
+   }
+  ],
+  "negocio": {
+   "receita": "Assinatura para laboratórios e redes de pesquisa.",
+   "custos": "Servidor, cópias de segurança e atualização das normas.",
+   "validar": "Se dois laboratórios usam em envios reais."
+  },
+  "roadmap": {
+   "hoje": "No ar; o acesso real depende de credencial aprovada.",
+   "proximo": "Primeiros laboratórios credenciados.",
+   "depois": "Etiquetas, leitores de código e ligação com o lab.m3d.pro."
+  }
+ },
+ "psi-talk": {
+  "objetivo": "Tirar a papelada do caminho: o profissional conta o caso e o app organiza. Quem decide é ele.",
+  "publico": "Médicos com CRM cadastrado que cuidam de saúde mental.",
+  "passos": [
+   {
+    "titulo": "Conte o caso",
+    "texto": "Por voz ou texto, do seu jeito."
+   },
+   {
+    "titulo": "Revise o rascunho",
+    "texto": "A IA organiza e pode errar; você corrige."
+   },
+   {
+    "titulo": "Avalie",
+    "texto": "Escalas e plano de segurança ficam no prontuário."
+   },
+   {
+    "titulo": "Acompanhe",
+    "texto": "Agenda, conversas e rede de apoio."
+   }
+  ],
+  "negocio": {
+   "receita": "Créditos por uso de IA e assinatura por profissional.",
+   "custos": "IA, servidor, segurança dos dados e responsável técnico.",
+   "validar": "Se o médico economiza tempo sem perder qualidade no registro."
+  },
+  "roadmap": {
+   "hoje": "Código pronto, com demonstração de casos fictícios.",
+   "proximo": "Revisão dos textos e do fluxo de urgência por médico responsável.",
+   "depois": "Uso acompanhado com poucos profissionais."
+  }
+ },
+ "contorno": {
+  "objetivo": "Poupar o trabalho manual de contornar estruturas em exames de imagem, sempre com revisão humana.",
+  "publico": "Radiologistas, pesquisadores e equipes de ensino.",
+  "passos": [
+   {
+    "titulo": "Abra o exame",
+    "texto": "As imagens aparecem em três planos."
+   },
+   {
+    "titulo": "Veja as marcas",
+    "texto": "O modelo propõe os contornos."
+   },
+   {
+    "titulo": "Revise",
+    "texto": "Corrija cada achado antes de aceitar."
+   },
+   {
+    "titulo": "Meça",
+    "texto": "Volumes e distâncias em 3D."
+   }
+  ],
+  "negocio": {
+   "receita": "Licença para pesquisa e ensino; uso clínico só após registro.",
+   "custos": "Computação gráfica, dados anotados e processo regulatório.",
+   "validar": "Quanto o especialista precisa corrigir em exames reais."
+  },
+  "roadmap": {
+   "hoje": "Prévia clicável com exame sintético; não serve para diagnóstico.",
+   "proximo": "Testar com exames públicos e medir o acerto.",
+   "depois": "Parceria com serviço de radiologia e caminho regulatório."
+  }
+ }
+}

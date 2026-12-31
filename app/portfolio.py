@@ -9,7 +9,14 @@ def iniciar():
         c.execute("CREATE TABLE IF NOT EXISTS portfolio(id TEXT PRIMARY KEY, dados TEXT, rede TEXT DEFAULT '{}', ordem INTEGER)")
         if not c.execute("SELECT 1 FROM config WHERE k='portfolio_semente'").fetchone():      # só na 1ª vez: o que for excluído não volta
             for n, x in enumerate(json.load(open(os.path.join(AQUI, "portfolio.json"), encoding="utf-8"))): c.execute("INSERT OR IGNORE INTO portfolio VALUES(?,?,'{}',?)", (x["id"], json.dumps(x, ensure_ascii=False), n))
-            c.execute("INSERT INTO config VALUES('portfolio_semente','true')")
+            c.execute("INSERT INTO config VALUES('portfolio_semente','true')"); c.execute("INSERT OR IGNORE INTO config VALUES('portfolio_lote','2')")
+        if not c.execute("SELECT 1 FROM config WHERE k='portfolio_lote'").fetchone():      # instalação antiga: entram os apps novos e mudam só os campos que ninguém editou
+            S = json.load(open(os.path.join(AQUI, "portfolio.json"), encoding="utf-8")); V = json.load(open(os.path.join(AQUI, "portfolio-antes.json"), encoding="utf-8")); n = c.execute("SELECT COALESCE(MAX(ordem),0) FROM portfolio").fetchone()[0]
+            for x in S:
+                if x.get("lote") == 2: n += 1; c.execute("INSERT OR IGNORE INTO portfolio VALUES(?,?,'{}',?)", (x["id"], json.dumps(x, ensure_ascii=False), n))
+                r = c.execute("SELECT dados FROM portfolio WHERE id=?", (x["id"],)).fetchone() if x["id"] in V else None
+                if r: d = json.loads(r[0]); d.update({k: x[k] for k, a in V[x["id"]].items() if d.get(k, "") == a}); c.execute("UPDATE portfolio SET dados=?, rede='{}' WHERE id=?", (json.dumps(d, ensure_ascii=False), x["id"]))
+            c.execute("INSERT INTO config VALUES('portfolio_lote','2')")
 def listar():
     with db() as c:
         P = {r["id"]: r for r in c.execute("SELECT id, estado_os, loja FROM pacotes").fetchall()}; out = []

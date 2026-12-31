@@ -289,7 +289,7 @@ def _(r, i): return {"log": osm3d.logs(r.u, i)}
 @rota("GET", "/api/vitrine")
 def _(r):
     ap = [{k: p[k] for k in ("id", "nome", "icone", "descricao", "tipo", "categoria", "chamada", "versao_os")} | {"preco": p["loja"].get("price", 0), "cobranca": p["loja"].get("billing", "free"), "publico": p["loja"].get("visibility") == "public", "meu": p["dono"] == r.u, "copiar": any(v["editavel"] for v in p["versoes"]) and (p["dono"] == r.u or r.papel == "gestor")} for p in pacotes("estado_os<>''") if p["loja"].get("status") == "published" and (p["loja"].get("visibility") == "public" or p["dono"] == r.u or r.papel == "gestor")]
-    return {"apps": ap, "portfolio": [{k: x[k] for k in ("id", "nome", "icone", "area", "descricao", "url", "situacao")} for x in PF.listar() if x.get("loja") and x["situacao"] != "instalado"], "bases": [{"id": k, "tipo": t, "nome": n, "icone": ic, "descricao": d, "categoria": c} for k, (t, n, ic, d, c) in G.BASES.items()]}
+    return {"apps": ap, "portfolio": [{k: x[k] for k in ("id", "nome", "icone", "area", "descricao", "url", "situacao")} | {"quadro": bool((r.papel == "gestor" or x.get("publico", True)) and PB.quadro(x))} for x in PF.listar() if x.get("loja") and x["situacao"] != "instalado"], "bases": [{"id": k, "tipo": t, "nome": n, "icone": ic, "descricao": d, "categoria": c} for k, (t, n, ic, d, c) in G.BASES.items()]}
 @rota("POST", "/api/vitrine/{i}/copiar", "autor")
 def _(r, i):
     """Cria um pacote seu a partir de uma base pronta ou de um app seu já publicado."""
@@ -318,8 +318,8 @@ Entregue um arquivo .m3dapp (um .zip com essa extensão) que siga exatamente o c
 def _(r):
     if r.papel == "gestor":
         with db() as c: M = {m["id"]: m["estado"] for m in c.execute("SELECT id, estado FROM materiais")}
-        return [{**x, "publico": x.get("publico", x.get("loja", True)), "material": M.get(x["id"], ""), "docs": PB.docs(x), "docs_rascunho": PB.docs(x, True)} for x in PF.listar()]
-    return [x if r.papel == "gestor" else {k: x[k] for k in ("id", "nome", "icone", "area", "descricao", "url", "situacao", "loja", "pacote")} for x in PF.listar() if r.papel != "visitante" or x.get("loja")]
+        return [{**x, "publico": x.get("publico", x.get("loja", True)), "material": M.get(x["id"], ""), "quadro": bool(PB.quadro(x, True)), "docs": PB.docs(x), "docs_rascunho": PB.docs(x, True)} for x in PF.listar()]
+    return [x if r.papel == "gestor" else {k: x[k] for k in ("id", "nome", "icone", "area", "descricao", "url", "situacao", "loja", "pacote")} | {"quadro": bool(x.get("publico", x.get("loja", True)) and PB.quadro(x))} for x in PF.listar() if r.papel != "visitante" or x.get("loja")]
 @rota("POST", "/api/portfolio", "gestor")
 def _(r): return PF.gravar(r.u, r.js())
 @rota("DELETE", "/api/portfolio/{i}", "gestor")
@@ -347,12 +347,15 @@ def _(r, i):
 def _(r):
     with db() as c: t = c.execute("SELECT * FROM tarefas WHERE projeto='portfolio' ORDER BY criado DESC LIMIT 1").fetchone()
     return {"tarefa": N.ver_tarefa(t) if t else None, "links": PB.ver_links(), "publico": bool(DOMINIO or LOCAL)}
+@rota("GET", "/api/quadro/{i}")
+def _(r, i):
+    x = PF.um(i); g = r.papel == "gestor"; exigir(g or x.get("publico", x.get("loja", True)), "app não encontrado no portfólio", 404); q = PB.quadro(x, g); exigir(q, "este app ainda não tem quadro de resumo", 404); return {"html": f"<style>{PB.QCSS}</style>" + PB.html_quadro(x, "", q)}
 @rota("POST", "/api/material/preparar", "gestor")
 def _(r): b = r.js(); ids = [str(x) for x in b.get("ids") or []][:200]; fn = PB.preparar(ids, b.get("plano") is True, b.get("refazer") is True, str(b.get("instrucoes") or "")[:4000], r.u); return {"tarefa": N.tarefa("material", "portfolio", "", r.u, fn)}
 @rota("POST", "/api/material/aprovar", "gestor")
 def _(r): b = r.js(); return PB.aprovar(r.u, [str(x) for x in b.get("ids") or []], b.get("sim") is not False)
 @rota("GET", "/api/material/{i}", "gestor")
-def _(r, i): x = PF.um(i); m = PB.material(i); p = PB._projeto_de(x); return {"app": x, "material": m, "docs": PB.docs(x), "docs_rascunho": PB.docs(x, True), "plano": {"id": p["id"], "tem": bool(p["dados"].get("plano")), "ok": PB.plano_publico(p)} if p else None}
+def _(r, i): x = PF.um(i); m = PB.material(i); p = PB._projeto_de(x); return {"app": x, "material": m, "quadro": PB.quadro(x, True), "docs": PB.docs(x), "docs_rascunho": PB.docs(x, True), "plano": {"id": p["id"], "tem": bool(p["dados"].get("plano")), "ok": PB.plano_publico(p)} if p else None}
 @rota("POST", "/api/material/{i}", "gestor")
 def _(r, i): PB.salvar(r.u, i, r.js()); return {"ok": True}
 @rota("GET", "/api/material/{i}/{t}.pdf", "gestor")
@@ -426,7 +429,7 @@ class H(BaseHTTPRequestHandler):
             if m == "GET" and u.path in ("/vendor/pdf.min.js", "/vendor/pdf.worker.min.js"): return s.sai(200, Arq(open(os.path.join(AQUI, "static", os.path.basename(u.path)), "rb").read(), "text/javascript; charset=utf-8"))
             if (DOMINIO or LOCAL) and m == "GET" and u.path.split("/")[1] in ("v", "visitante"):      # visitantes, sem login
                 exigir(LOCAL or s.headers.get("Host", "").lower() == DOMINIO, "endereço não reconhecido", 421); k, x, nome = PB.abrir(u.path)
-                if k == "html": return s.sai(200, Arq(x.encode(), "text/html; charset=utf-8", None, "default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'"))
+                if k == "html": return s.sai(200, Arq(x.encode(), "text/html; charset=utf-8", None, PB.CSP))
                 if k == "previa": return s.sai(200, previa(*versao(x["id"])))
                 a = Arq(x, "application/pdf"); a.abre = nome; return s.sai(200, a)
             t = s.headers.get("X-M3D-Token", "")

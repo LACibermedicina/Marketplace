@@ -1,0 +1,15 @@
+{
+ "physiolab": {
+  "url": "",
+  "codigo": "https://github.com/LACibermedicina/physiolab",
+  "falta": "Next.js com Prisma e banco próprio: publicar com o docker-compose do projeto e depois informar o endereço. A interface ainda é protótipo.",
+  "descricao": "Fisioterapia: ficha do paciente, evolução diária, teleconsulta e rede profissional Kinexo. A interface ainda é protótipo."
+ },
+ "show-m3d": {
+  "url": "https://github.com/LACibermedicina/show.m3d.pro",
+  "falta": ""
+ },
+ "shop-m3d": {
+  "descricao": "Lojas virtuais organizadas por comunidades de interesse, que aproximam clientes e lojistas por indicação."
+ }
+}
