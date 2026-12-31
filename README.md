@@ -61,7 +61,7 @@ A lista vem da página "Projetos de apps M3D", no repositório `portifolio` (tro
 |---|---|
 | quais apps existem, ordem, nome, área, descrição, endereço, código, ícone e a marca Novo | resumo, plano, materiais, pacote, pendência, protótipo e visibilidade |
 
-Campo editado aqui não é sobrescrito e aparece como diferença. App que sai da página some das listas públicas, sem perder dados. App excluído aqui não volta sozinho. Página com menos da metade dos apps é ignorada. Enquanto o repositório estiver vazio, vale `app/portfolio.json`, tirado da página em 30/12/2026.
+Campo editado aqui não é sobrescrito e aparece como diferença. App que sai da página some das listas públicas, sem perder dados. App excluído aqui não volta sozinho. Página com menos da metade dos apps é ignorada. Se o repositório não responder, vale `app/portfolio.json`, tirado da página em 30/12/2026.
 
 ### Links de visitantes, hotsites e PDFs
 

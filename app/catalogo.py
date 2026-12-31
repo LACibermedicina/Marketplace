@@ -114,7 +114,7 @@ API, CRU = os.environ.get("PORTFOLIO_API", "https://api.github.com"), os.environ
 def buscar(u="sistema"):
     """Lê a página no repositório do portfólio: acha sozinho o arquivo HTML que tem a lista."""
     m = re.fullmatch(r"https://github\.com/([\w.-]+/[\w.-]+?)(?:\.git)?/?", conf("portfolio_fonte") or ""); exigir(m, "a fonte do portfólio precisa ser um repositório do GitHub")
-    A, M, falha = ["index.html", "public/index.html", "site/index.html", "docs/index.html"], [], ""
+    A, M, falha = ["publico/index.html", "index.html", "public/index.html", "site/index.html", "docs/index.html"], [], ""
     try: A = sorted((a["path"] for a in json.loads(_baixa(f"{API}/repos/{m[1]}/git/trees/HEAD?recursive=1"))["tree"] if a["type"] == "blob" and re.fullmatch(r"[\w./-]+\.html?", a["path"]) and a.get("size", 0) < 3_000_000), key=lambda p: (not p.endswith("index.html"), p.count("/"), p))[:8] or A
     except (OSError, ValueError, KeyError, TypeError): pass      # sem a API (limite por hora, por exemplo), tenta os lugares de costume
     for p in A:
